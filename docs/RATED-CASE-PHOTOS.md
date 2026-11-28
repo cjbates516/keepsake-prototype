@@ -1,21 +1,22 @@
 # Rated Case photos
 
-> Customer viewer update, November 24: the website now uses mounted digital previews from `KPStudioCore.caseSample`, with the selected phone finish and a transparent back. The supplier images below are retained as source references; `assets/rated-gallery.js` no longer fetches them. Phones without a separate device photo use a clearly labeled illustrative phone finish. Original source images and print masks are unchanged. The active viewer regression is `tools/tests/frost_mounted_viewer.cjs`.
-
-
-Product photos for the "See photos" viewer of the Rated Case in the editor (`assets/rated-gallery.js`).
+Product photos for the "See case" viewer of the frost case in the editor (`assets/rated-gallery.js`). The viewer opens
+on a mounted digital preview of the back in the customer's phone finish (`KPStudioCore.caseSample`), then these.
 Built by `python3 tools/build_rated_photos.py` from listing images saved Nov 20 to 23 2026 from
 shop.balajibrands.com (search "CCKP3", the blank case we print on), kept outside the repo in
 `vendor-photos/cck-phantom3/` (3000 x 3000 JPEG, never modified). To be replaced by photos of our own printed
-cases later. Served file names, captions and alt text never name the vendor or brand. The white panel in the photos
-is the print area of the blank, not a white back.
+cases later. Served file names, captions and alt text never name the vendor or brand. The listing photos show a white
+print guide in the panel (the print area of the blank, not a white back), so every photo but the fronts has a
+sample design in its place: one of the site's own original designs (Ruby Tide, Arctic Fold, Ultraviolet Bloom, Copper Wave), one per listing in turn,
+warped onto the panel in perspective and shaded with the panel's light (`fill_panel`). The viewer says so.
 
 Each listing (phone + rim) is trimmed to one 5:6 frame (the editor preview aspect) sized to its tallest view, so
 the case fills the frame at one scale across its views, on the photos' own white background. Large images are
-1000 x 1200 WebP (quality 84, stepped down to as low as 72 for a photo that would pass 90 KB), the same at
-1600 x 1920 (`-hd`, quality 80, as low as 68 past 180 KB) for tablets and high density desktops, thumbnails
-200 x 240. Views in order: front and back (shot 1), side views (3, 4),
-back (12, or 2 when 12 is missing), front (5). Rims follow the site kit (`KITS[model].rated.colors`).
+1000 x 1200 WebP (quality 84, stepped down to as low as 64 for a photo that would pass 70 KB), the same at
+1600 x 1920 (`-hd`, quality 80, as low as 60 past 140 KB) for tablets and high density desktops, thumbnails
+200 x 240. Views in order: front and back (shot 1), side views (3, 4), front (5). The straight back (12, or 2
+when 12 is missing) is not shown, the viewer's mounted preview is that view, but it sets the proportions of the
+sample design. Rims follow the site kit (`KITS[model].rated.colors`).
 
 ## Phones
 
@@ -88,265 +89,206 @@ samgs24u Smoke Frost: the only photo carries an app icon, and the phone is liste
 | Source (vendor-photos/cck-phantom3) | Output (assets/cases/rated-photos) | WebP quality (large, hd) |
 |---|---|---|
 | cckp3-googpl10-media-clear-frost-3.jpg | rp-googpl10-clear-side.webp | 84, 80 |
-| cckp3-googpl10-media-clear-frost-12.jpg | rp-googpl10-clear-back.webp | 84, 80 |
 | cckp3-googpl10-media-clear-frost-5.jpg | rp-googpl10-clear-front.webp | 84, 80 |
 | cckp3-googpl10-media-clear-frost-103.jpg | rp-googpl10p10-clear-side.webp | 84, 80 |
-| cckp3-googpl10-media-clear-frost-102.jpg | rp-googpl10p10-clear-back.webp | 84, 80 |
 | cckp3-googpl10-media-clear-frost-105.jpg | rp-googpl10p10-clear-front.webp | 84, 80 |
 | cckp3-googpl10pxl-media-clear-frost-3.jpg | rp-googpl10pxl-clear-side.webp | 84, 80 |
-| cckp3-googpl10pxl-media-clear-frost-12.jpg | rp-googpl10pxl-clear-back.webp | 84, 80 |
 | cckp3-googpl10pxl-media-clear-frost-5.jpg | rp-googpl10pxl-clear-front.webp | 84, 80 |
-| cckp3-googpl11-media-clear-frost-1.jpg | rp-googpl11-clear-angle.webp | 84, 80 |
+| cckp3-googpl11-media-clear-frost-1.jpg | rp-googpl11-clear-angle.webp | 80, 80 |
 | cckp3-googpl11-media-clear-frost-3.jpg | rp-googpl11-clear-side.webp | 84, 80 |
 | cckp3-googpl11-media-clear-frost-4.jpg | rp-googpl11-clear-side2.webp | 84, 80 |
-| cckp3-googpl11-media-clear-frost-12.jpg | rp-googpl11-clear-back.webp | 84, 80 |
 | cckp3-googpl11-media-clear-frost-5.jpg | rp-googpl11-clear-front.webp | 84, 80 |
 | cckp3-googpl11-media-clear-frost-101.jpg | rp-googpl11p11-clear-angle.webp | 84, 80 |
 | cckp3-googpl11-media-clear-frost-103.jpg | rp-googpl11p11-clear-side.webp | 84, 80 |
 | cckp3-googpl11-media-clear-frost-104.jpg | rp-googpl11p11-clear-side2.webp | 84, 80 |
-| cckp3-googpl11-media-clear-frost-102.jpg | rp-googpl11p11-clear-back.webp | 84, 80 |
 | cckp3-googpl11-media-clear-frost-105.jpg | rp-googpl11p11-clear-front.webp | 84, 80 |
-| cckp3-googpl11pxl-media-clear-frost-1.jpg | rp-googpl11pxl-clear-angle.webp | 84, 80 |
+| cckp3-googpl11pxl-media-clear-frost-1.jpg | rp-googpl11pxl-clear-angle.webp | 80, 80 |
 | cckp3-googpl11pxl-media-clear-frost-3.jpg | rp-googpl11pxl-clear-side.webp | 84, 80 |
 | cckp3-googpl11pxl-media-clear-frost-4.jpg | rp-googpl11pxl-clear-side2.webp | 84, 80 |
-| cckp3-googpl11pxl-media-clear-frost-12.jpg | rp-googpl11pxl-clear-back.webp | 84, 80 |
 | cckp3-googpl11pxl-media-clear-frost-5.jpg | rp-googpl11pxl-clear-front.webp | 84, 80 |
-| cckp3-iph1261-media-clear-frost-1.jpg | rp-iph1261-clear-angle.webp | 84, 80 |
+| cckp3-iph1261-media-clear-frost-1.jpg | rp-iph1261-clear-angle.webp | 80, 80 |
 | cckp3-iph1261-media-clear-frost-3.jpg | rp-iph1261-clear-side.webp | 84, 80 |
 | cckp3-iph1261-media-clear-frost-4.jpg | rp-iph1261-clear-side2.webp | 84, 80 |
-| cckp3-iph1261-media-clear-frost-2.jpg | rp-iph1261-clear-back.webp | 84, 80 |
 | cckp3-iph1261-media-clear-frost-5.jpg | rp-iph1261-clear-front.webp | 84, 80 |
-| cckp3-iph14max-media-clear-frost-1.jpg | rp-iph14max-clear-angle.webp | 84, 80 |
-| cckp3-iph14max-media-clear-frost-3.jpg | rp-iph14max-clear-side.webp | 84, 80 |
-| cckp3-iph14max-media-clear-frost-4.jpg | rp-iph14max-clear-side2.webp | 84, 80 |
-| cckp3-iph14max-media-clear-frost-12.jpg | rp-iph14max-clear-back.webp | 84, 80 |
+| cckp3-iph14max-media-clear-frost-1.jpg | rp-iph14max-clear-angle.webp | 76, 76 |
+| cckp3-iph14max-media-clear-frost-3.jpg | rp-iph14max-clear-side.webp | 80, 80 |
+| cckp3-iph14max-media-clear-frost-4.jpg | rp-iph14max-clear-side2.webp | 80, 80 |
 | cckp3-iph14max-media-clear-frost-5.jpg | rp-iph14max-clear-front.webp | 84, 80 |
-| cckp3-iph14pro-media-smoke-frost-1.jpg | rp-iph14pro-smoke-angle.webp | 84, 80 |
+| cckp3-iph14pro-media-smoke-frost-1.jpg | rp-iph14pro-smoke-angle.webp | 80, 80 |
 | cckp3-iph14pro-media-smoke-frost-3.jpg | rp-iph14pro-smoke-side.webp | 84, 80 |
 | cckp3-iph14pro-media-smoke-frost-4.jpg | rp-iph14pro-smoke-side2.webp | 84, 80 |
-| cckp3-iph14pro-media-smoke-frost-12.jpg | rp-iph14pro-smoke-back.webp | 84, 80 |
 | cckp3-iph14pro-media-smoke-frost-5.jpg | rp-iph14pro-smoke-front.webp | 84, 80 |
-| cckp3-iph14pro-media-clear-frost-1.jpg | rp-iph14pro-clear-angle.webp | 84, 80 |
+| cckp3-iph14pro-media-clear-frost-1.jpg | rp-iph14pro-clear-angle.webp | 80, 80 |
 | cckp3-iph14pro-media-clear-frost-3.jpg | rp-iph14pro-clear-side.webp | 84, 80 |
 | cckp3-iph14pro-media-clear-frost-4.jpg | rp-iph14pro-clear-side2.webp | 84, 80 |
-| cckp3-iph14pro-media-clear-frost-12.jpg | rp-iph14pro-clear-back.webp | 84, 80 |
 | cckp3-iph14pro-media-clear-frost-5.jpg | rp-iph14pro-clear-front.webp | 84, 80 |
-| cckp3-iph14promax-media-smoke-frost-1.jpg | rp-iph14promax-smoke-angle.webp | 84, 80 |
+| cckp3-iph14promax-media-smoke-frost-1.jpg | rp-iph14promax-smoke-angle.webp | 80, 80 |
 | cckp3-iph14promax-media-smoke-frost-3.jpg | rp-iph14promax-smoke-side.webp | 84, 80 |
 | cckp3-iph14promax-media-smoke-frost-4.jpg | rp-iph14promax-smoke-side2.webp | 84, 80 |
-| cckp3-iph14promax-media-smoke-frost-12.jpg | rp-iph14promax-smoke-back.webp | 84, 80 |
 | cckp3-iph14promax-media-smoke-frost-5.jpg | rp-iph14promax-smoke-front.webp | 84, 80 |
-| cckp3-iph14promax-media-clear-frost-1.jpg | rp-iph14promax-clear-angle.webp | 84, 80 |
+| cckp3-iph14promax-media-clear-frost-1.jpg | rp-iph14promax-clear-angle.webp | 80, 80 |
 | cckp3-iph14promax-media-clear-frost-3.jpg | rp-iph14promax-clear-side.webp | 84, 80 |
 | cckp3-iph14promax-media-clear-frost-4.jpg | rp-iph14promax-clear-side2.webp | 84, 80 |
-| cckp3-iph14promax-media-clear-frost-12.jpg | rp-iph14promax-clear-back.webp | 84, 80 |
 | cckp3-iph14promax-media-clear-frost-5.jpg | rp-iph14promax-clear-front.webp | 84, 80 |
-| cckp3-iph15pmx-media-smoke-frost-1.jpg | rp-iph15pmx-smoke-angle.webp | 84, 80 |
+| cckp3-iph15pmx-media-smoke-frost-1.jpg | rp-iph15pmx-smoke-angle.webp | 64, 60 |
 | cckp3-iph15pmx-media-smoke-frost-3.jpg | rp-iph15pmx-smoke-side.webp | 84, 80 |
 | cckp3-iph15pmx-media-smoke-frost-4.jpg | rp-iph15pmx-smoke-side2.webp | 84, 80 |
-| cckp3-iph15pmx-media-smoke-frost-12.jpg | rp-iph15pmx-smoke-back.webp | 84, 80 |
-| cckp3-iph15pmx-media-smoke-frost-5.jpg | rp-iph15pmx-smoke-front.webp | 72, 68 |
-| cckp3-iph15pmx-media-clear-frost-1.jpg | rp-iph15pmx-clear-angle.webp | 84, 80 |
+| cckp3-iph15pmx-media-smoke-frost-5.jpg | rp-iph15pmx-smoke-front.webp | 64, 60 |
+| cckp3-iph15pmx-media-clear-frost-1.jpg | rp-iph15pmx-clear-angle.webp | 64, 60 |
 | cckp3-iph15pmx-media-clear-frost-3.jpg | rp-iph15pmx-clear-side.webp | 84, 80 |
 | cckp3-iph15pmx-media-clear-frost-4.jpg | rp-iph15pmx-clear-side2.webp | 84, 80 |
-| cckp3-iph15pmx-media-clear-frost-12.jpg | rp-iph15pmx-clear-back.webp | 84, 80 |
-| cckp3-iph15pmx-media-clear-frost-5.jpg | rp-iph15pmx-clear-front.webp | 72, 68 |
-| cckp3-iph15pro-media-smoke-frost-1.jpg | rp-iph15pro-smoke-angle.webp | 84, 80 |
+| cckp3-iph15pmx-media-clear-frost-5.jpg | rp-iph15pmx-clear-front.webp | 64, 60 |
+| cckp3-iph15pro-media-smoke-frost-1.jpg | rp-iph15pro-smoke-angle.webp | 64, 60 |
 | cckp3-iph15pro-media-smoke-frost-3.jpg | rp-iph15pro-smoke-side.webp | 84, 80 |
 | cckp3-iph15pro-media-smoke-frost-4.jpg | rp-iph15pro-smoke-side2.webp | 84, 80 |
-| cckp3-iph15pro-media-smoke-frost-12.jpg | rp-iph15pro-smoke-back.webp | 84, 80 |
-| cckp3-iph15pro-media-smoke-frost-5.jpg | rp-iph15pro-smoke-front.webp | 72, 68 |
-| cckp3-iph15pro-media-clear-frost-1.jpg | rp-iph15pro-clear-angle.webp | 84, 80 |
+| cckp3-iph15pro-media-smoke-frost-5.jpg | rp-iph15pro-smoke-front.webp | 64, 60 |
+| cckp3-iph15pro-media-clear-frost-1.jpg | rp-iph15pro-clear-angle.webp | 64, 60 |
 | cckp3-iph15pro-media-clear-frost-3.jpg | rp-iph15pro-clear-side.webp | 84, 80 |
 | cckp3-iph15pro-media-clear-frost-4.jpg | rp-iph15pro-clear-side2.webp | 84, 80 |
-| cckp3-iph15pro-media-clear-frost-12.jpg | rp-iph15pro-clear-back.webp | 84, 80 |
-| cckp3-iph15pro-media-clear-frost-5.jpg | rp-iph15pro-clear-front.webp | 72, 68 |
-| cckp3-iph16-media-smoke-frost-1.jpg | rp-iph16-smoke-angle.webp | 84, 80 |
+| cckp3-iph15pro-media-clear-frost-5.jpg | rp-iph15pro-clear-front.webp | 64, 60 |
+| cckp3-iph16-media-smoke-frost-1.jpg | rp-iph16-smoke-angle.webp | 80, 80 |
 | cckp3-iph16-media-smoke-frost-3.jpg | rp-iph16-smoke-side.webp | 84, 80 |
 | cckp3-iph16-media-smoke-frost-4.jpg | rp-iph16-smoke-side2.webp | 84, 80 |
-| cckp3-iph16-media-smoke-frost-12.jpg | rp-iph16-smoke-back.webp | 84, 80 |
 | cckp3-iph16-media-smoke-frost-5.jpg | rp-iph16-smoke-front.webp | 84, 80 |
-| cckp3-iph16-media-clear-frost-1.jpg | rp-iph16-clear-angle.webp | 84, 80 |
+| cckp3-iph16-media-clear-frost-1.jpg | rp-iph16-clear-angle.webp | 80, 80 |
 | cckp3-iph16-media-clear-frost-3.jpg | rp-iph16-clear-side.webp | 84, 80 |
 | cckp3-iph16-media-clear-frost-4.jpg | rp-iph16-clear-side2.webp | 84, 80 |
-| cckp3-iph16-media-clear-frost-12.jpg | rp-iph16-clear-back.webp | 84, 80 |
 | cckp3-iph16-media-clear-frost-5.jpg | rp-iph16-clear-front.webp | 84, 80 |
-| cckp3-iph16plus-media-clear-frost-1.jpg | rp-iph16plus-clear-angle.webp | 84, 80 |
+| cckp3-iph16plus-media-clear-frost-1.jpg | rp-iph16plus-clear-angle.webp | 80, 80 |
 | cckp3-iph16plus-media-clear-frost-3.jpg | rp-iph16plus-clear-side.webp | 84, 80 |
 | cckp3-iph16plus-media-clear-frost-4.jpg | rp-iph16plus-clear-side2.webp | 84, 80 |
-| cckp3-iph16plus-media-clear-frost-12.jpg | rp-iph16plus-clear-back.webp | 84, 80 |
 | cckp3-iph16plus-media-clear-frost-5.jpg | rp-iph16plus-clear-front.webp | 84, 80 |
 | cckp3-iph16pmx-media-smoke-frost-1.jpg | rp-iph16pmx-smoke-angle.webp | 84, 80 |
 | cckp3-iph16pmx-media-smoke-frost-3.jpg | rp-iph16pmx-smoke-side.webp | 84, 80 |
 | cckp3-iph16pmx-media-smoke-frost-4.jpg | rp-iph16pmx-smoke-side2.webp | 84, 80 |
-| cckp3-iph16pmx-media-smoke-frost-12.jpg | rp-iph16pmx-smoke-back.webp | 84, 80 |
 | cckp3-iph16pmx-media-smoke-frost-5.jpg | rp-iph16pmx-smoke-front.webp | 84, 80 |
-| cckp3-iph16pmx-media-clear-frost-1.jpg | rp-iph16pmx-clear-angle.webp | 84, 80 |
+| cckp3-iph16pmx-media-clear-frost-1.jpg | rp-iph16pmx-clear-angle.webp | 80, 80 |
 | cckp3-iph16pmx-media-clear-frost-3.jpg | rp-iph16pmx-clear-side.webp | 84, 80 |
 | cckp3-iph16pmx-media-clear-frost-4.jpg | rp-iph16pmx-clear-side2.webp | 84, 80 |
-| cckp3-iph16pmx-media-clear-frost-12.jpg | rp-iph16pmx-clear-back.webp | 84, 80 |
 | cckp3-iph16pmx-media-clear-frost-5.jpg | rp-iph16pmx-clear-front.webp | 84, 80 |
-| cckp3-iph16pro-media-smoke-frost-1.jpg | rp-iph16pro-smoke-angle.webp | 84, 80 |
+| cckp3-iph16pro-media-smoke-frost-1.jpg | rp-iph16pro-smoke-angle.webp | 80, 80 |
 | cckp3-iph16pro-media-smoke-frost-3.jpg | rp-iph16pro-smoke-side.webp | 84, 80 |
 | cckp3-iph16pro-media-smoke-frost-4.jpg | rp-iph16pro-smoke-side2.webp | 84, 80 |
-| cckp3-iph16pro-media-smoke-frost-12.jpg | rp-iph16pro-smoke-back.webp | 84, 80 |
 | cckp3-iph16pro-media-smoke-frost-5.jpg | rp-iph16pro-smoke-front.webp | 84, 80 |
-| cckp3-iph16pro-media-clear-frost-1.jpg | rp-iph16pro-clear-angle.webp | 84, 80 |
+| cckp3-iph16pro-media-clear-frost-1.jpg | rp-iph16pro-clear-angle.webp | 80, 80 |
 | cckp3-iph16pro-media-clear-frost-3.jpg | rp-iph16pro-clear-side.webp | 84, 80 |
 | cckp3-iph16pro-media-clear-frost-4.jpg | rp-iph16pro-clear-side2.webp | 84, 80 |
-| cckp3-iph16pro-media-clear-frost-12.jpg | rp-iph16pro-clear-back.webp | 84, 80 |
 | cckp3-iph16pro-media-clear-frost-5.jpg | rp-iph16pro-clear-front.webp | 84, 80 |
 | cckp3-iph17-media-smoke-frost-1.jpg | rp-iph17-smoke-angle.webp | 84, 80 |
 | cckp3-iph17-media-smoke-frost-3.jpg | rp-iph17-smoke-side.webp | 84, 80 |
 | cckp3-iph17-media-smoke-frost-4.jpg | rp-iph17-smoke-side2.webp | 84, 80 |
-| cckp3-iph17-media-smoke-frost-12.jpg | rp-iph17-smoke-back.webp | 84, 80 |
 | cckp3-iph17-media-smoke-frost-5.jpg | rp-iph17-smoke-front.webp | 84, 80 |
 | cckp3-iph17-media-clear-frost-1.jpg | rp-iph17-clear-angle.webp | 84, 80 |
 | cckp3-iph17-media-clear-frost-3.jpg | rp-iph17-clear-side.webp | 84, 80 |
 | cckp3-iph17-media-clear-frost-4.jpg | rp-iph17-clear-side2.webp | 84, 80 |
-| cckp3-iph17-media-clear-frost-12.jpg | rp-iph17-clear-back.webp | 84, 80 |
 | cckp3-iph17-media-clear-frost-5.jpg | rp-iph17-clear-front.webp | 84, 80 |
 | cckp3-iph17a-media-smoke-frost-1.jpg | rp-iph17a-smoke-angle.webp | 84, 80 |
 | cckp3-iph17a-media-smoke-frost-3.jpg | rp-iph17a-smoke-side.webp | 84, 80 |
 | cckp3-iph17a-media-smoke-frost-4.jpg | rp-iph17a-smoke-side2.webp | 84, 80 |
-| cckp3-iph17a-media-smoke-frost-12.jpg | rp-iph17a-smoke-back.webp | 84, 80 |
 | cckp3-iph17a-media-smoke-frost-5.jpg | rp-iph17a-smoke-front.webp | 84, 80 |
 | cckp3-iph17a-media-clear-frost-1.jpg | rp-iph17a-clear-angle.webp | 84, 80 |
 | cckp3-iph17a-media-clear-frost-3.jpg | rp-iph17a-clear-side.webp | 84, 80 |
 | cckp3-iph17a-media-clear-frost-4.jpg | rp-iph17a-clear-side2.webp | 84, 80 |
-| cckp3-iph17a-media-clear-frost-12.jpg | rp-iph17a-clear-back.webp | 84, 80 |
 | cckp3-iph17a-media-clear-frost-5.jpg | rp-iph17a-clear-front.webp | 84, 80 |
 | cckp3-iph17pmx-media-smoke-frost-1.jpg | rp-iph17pmx-smoke-angle.webp | 84, 80 |
 | cckp3-iph17pmx-media-smoke-frost-3.jpg | rp-iph17pmx-smoke-side.webp | 84, 80 |
 | cckp3-iph17pmx-media-smoke-frost-4.jpg | rp-iph17pmx-smoke-side2.webp | 84, 80 |
-| cckp3-iph17pmx-media-smoke-frost-12.jpg | rp-iph17pmx-smoke-back.webp | 84, 80 |
 | cckp3-iph17pmx-media-smoke-frost-5.jpg | rp-iph17pmx-smoke-front.webp | 84, 80 |
 | cckp3-iph17pmx-media-clear-frost-1.jpg | rp-iph17pmx-clear-angle.webp | 84, 80 |
 | cckp3-iph17pmx-media-clear-frost-3.jpg | rp-iph17pmx-clear-side.webp | 84, 80 |
 | cckp3-iph17pmx-media-clear-frost-4.jpg | rp-iph17pmx-clear-side2.webp | 84, 80 |
-| cckp3-iph17pmx-media-clear-frost-12.jpg | rp-iph17pmx-clear-back.webp | 84, 80 |
 | cckp3-iph17pmx-media-clear-frost-5.jpg | rp-iph17pmx-clear-front.webp | 84, 80 |
-| cckp3-iph17pro-media-smoke-frost-1.jpg | rp-iph17pro-smoke-angle.webp | 84, 80 |
+| cckp3-iph17pro-media-smoke-frost-1.jpg | rp-iph17pro-smoke-angle.webp | 80, 80 |
 | cckp3-iph17pro-media-smoke-frost-3.jpg | rp-iph17pro-smoke-side.webp | 84, 80 |
 | cckp3-iph17pro-media-smoke-frost-4.jpg | rp-iph17pro-smoke-side2.webp | 84, 80 |
-| cckp3-iph17pro-media-smoke-frost-12.jpg | rp-iph17pro-smoke-back.webp | 84, 80 |
 | cckp3-iph17pro-media-smoke-frost-5.jpg | rp-iph17pro-smoke-front.webp | 84, 80 |
-| cckp3-iph17pro-media-clear-frost-1.jpg | rp-iph17pro-clear-angle.webp | 84, 80 |
+| cckp3-iph17pro-media-clear-frost-1.jpg | rp-iph17pro-clear-angle.webp | 80, 80 |
 | cckp3-iph17pro-media-clear-frost-3.jpg | rp-iph17pro-clear-side.webp | 84, 80 |
 | cckp3-iph17pro-media-clear-frost-4.jpg | rp-iph17pro-clear-side2.webp | 84, 80 |
-| cckp3-iph17pro-media-clear-frost-12.jpg | rp-iph17pro-clear-back.webp | 84, 80 |
 | cckp3-iph17pro-media-clear-frost-5.jpg | rp-iph17pro-clear-front.webp | 84, 80 |
-| cckp3-iph18fld-media-smoke-frost-3.jpg | rp-iph18fld-smoke-side.webp | 84, 80 |
-| cckp3-iph18fld-media-smoke-frost-4.jpg | rp-iph18fld-smoke-side2.webp | 84, 80 |
-| cckp3-iph18fld-media-smoke-frost-2.jpg | rp-iph18fld-smoke-back.webp | 84, 80 |
-| cckp3-iph2161p-media-smoke-frost-1.jpg | rp-iph2161p-smoke-angle.webp | 84, 80 |
+| cckp3-iph18fld-media-smoke-frost-3.jpg | rp-iph18fld-smoke-side.webp | 80, 80 |
+| cckp3-iph18fld-media-smoke-frost-4.jpg | rp-iph18fld-smoke-side2.webp | 80, 80 |
+| cckp3-iph2161p-media-smoke-frost-1.jpg | rp-iph2161p-smoke-angle.webp | 80, 80 |
 | cckp3-iph2161p-media-smoke-frost-3.jpg | rp-iph2161p-smoke-side.webp | 84, 80 |
 | cckp3-iph2161p-media-smoke-frost-4.jpg | rp-iph2161p-smoke-side2.webp | 84, 80 |
-| cckp3-iph2161p-media-smoke-frost-12.jpg | rp-iph2161p-smoke-back.webp | 84, 80 |
 | cckp3-iph2161p-media-smoke-frost-5.jpg | rp-iph2161p-smoke-front.webp | 84, 80 |
-| cckp3-iph2161p-media-clear-frost-1.jpg | rp-iph2161p-clear-angle.webp | 84, 80 |
+| cckp3-iph2161p-media-clear-frost-1.jpg | rp-iph2161p-clear-angle.webp | 80, 80 |
 | cckp3-iph2161p-media-clear-frost-3.jpg | rp-iph2161p-clear-side.webp | 84, 80 |
 | cckp3-iph2161p-media-clear-frost-4.jpg | rp-iph2161p-clear-side2.webp | 84, 80 |
-| cckp3-iph2161p-media-clear-frost-12.jpg | rp-iph2161p-clear-back.webp | 84, 80 |
 | cckp3-iph2161p-media-clear-frost-5.jpg | rp-iph2161p-clear-front.webp | 84, 80 |
-| cckp3-iph2167-media-smoke-frost-1.jpg | rp-iph2167-smoke-angle.webp | 84, 80 |
+| cckp3-iph2167-media-smoke-frost-1.jpg | rp-iph2167-smoke-angle.webp | 80, 80 |
 | cckp3-iph2167-media-smoke-frost-3.jpg | rp-iph2167-smoke-side.webp | 84, 80 |
 | cckp3-iph2167-media-smoke-frost-4.jpg | rp-iph2167-smoke-side2.webp | 84, 80 |
-| cckp3-iph2167-media-smoke-frost-12.jpg | rp-iph2167-smoke-back.webp | 84, 80 |
 | cckp3-iph2167-media-smoke-frost-5.jpg | rp-iph2167-smoke-front.webp | 84, 80 |
-| cckp3-iph2167-media-clear-frost-1.jpg | rp-iph2167-clear-angle.webp | 84, 80 |
+| cckp3-iph2167-media-clear-frost-1.jpg | rp-iph2167-clear-angle.webp | 80, 80 |
 | cckp3-iph2167-media-clear-frost-3.jpg | rp-iph2167-clear-side.webp | 84, 80 |
 | cckp3-iph2167-media-clear-frost-4.jpg | rp-iph2167-clear-side2.webp | 84, 80 |
-| cckp3-iph2167-media-clear-frost-12.jpg | rp-iph2167-clear-back.webp | 84, 80 |
 | cckp3-iph2167-media-clear-frost-5.jpg | rp-iph2167-clear-front.webp | 84, 80 |
-| cckp3-iph61-media-clear-frost-1.jpg | rp-iph61-clear-angle.webp | 84, 80 |
-| cckp3-iph61-media-clear-frost-3.jpg | rp-iph61-clear-side.webp | 84, 80 |
-| cckp3-iph61-media-clear-frost-4.jpg | rp-iph61-clear-side2.webp | 84, 80 |
-| cckp3-iph61-media-clear-frost-2.jpg | rp-iph61-clear-back.webp | 84, 80 |
+| cckp3-iph61-media-clear-frost-1.jpg | rp-iph61-clear-angle.webp | 80, 80 |
+| cckp3-iph61-media-clear-frost-3.jpg | rp-iph61-clear-side.webp | 80, 80 |
+| cckp3-iph61-media-clear-frost-4.jpg | rp-iph61-clear-side2.webp | 80, 80 |
 | cckp3-iph61-media-clear-frost-5.jpg | rp-iph61-clear-front.webp | 84, 80 |
 | cckp3-iphse25-media-smoke-frost-1.jpg | rp-iphse25-smoke-angle.webp | 84, 80 |
 | cckp3-iphse25-media-smoke-frost-3.jpg | rp-iphse25-smoke-side.webp | 84, 80 |
 | cckp3-iphse25-media-smoke-frost-4.jpg | rp-iphse25-smoke-side2.webp | 84, 80 |
-| cckp3-iphse25-media-smoke-frost-12.jpg | rp-iphse25-smoke-back.webp | 84, 80 |
 | cckp3-iphse25-media-smoke-frost-5.jpg | rp-iphse25-smoke-front.webp | 84, 80 |
-| cckp3-iphse25-media-clear-frost-1.jpg | rp-iphse25-clear-angle.webp | 84, 80 |
+| cckp3-iphse25-media-clear-frost-1.jpg | rp-iphse25-clear-angle.webp | 80, 80 |
 | cckp3-iphse25-media-clear-frost-3.jpg | rp-iphse25-clear-side.webp | 84, 80 |
 | cckp3-iphse25-media-clear-frost-4.jpg | rp-iphse25-clear-side2.webp | 84, 80 |
-| cckp3-iphse25-media-clear-frost-12.jpg | rp-iphse25-clear-back.webp | 84, 80 |
 | cckp3-iphse25-media-clear-frost-5.jpg | rp-iphse25-clear-front.webp | 84, 80 |
 | cckp3-motgply25-media-smoke-frost-3.jpg | rp-motgply25-smoke-side.webp | 84, 80 |
-| cckp3-motgply25-media-smoke-frost-12.jpg | rp-motgply25-smoke-back.webp | 84, 80 |
 | cckp3-motgply25-media-smoke-frost-5.jpg | rp-motgply25-smoke-front.webp | 84, 80 |
 | cckp3-motgply25-media-clear-frost-3.jpg | rp-motgply25-clear-side.webp | 84, 80 |
-| cckp3-motgply25-media-clear-frost-12.jpg | rp-motgply25-clear-back.webp | 84, 80 |
 | cckp3-motgply25-media-clear-frost-5.jpg | rp-motgply25-clear-front.webp | 84, 80 |
 | cckp3-motgpwr25-media-smoke-frost-3.jpg | rp-motgpwr25-smoke-side.webp | 84, 80 |
-| cckp3-motgpwr25-media-smoke-frost-12.jpg | rp-motgpwr25-smoke-back.webp | 84, 80 |
 | cckp3-motgpwr25-media-smoke-frost-5.jpg | rp-motgpwr25-smoke-front.webp | 84, 80 |
 | cckp3-motgpwr25-media-clear-frost-3.jpg | rp-motgpwr25-clear-side.webp | 84, 80 |
-| cckp3-motgpwr25-media-clear-frost-12.jpg | rp-motgpwr25-clear-back.webp | 84, 80 |
 | cckp3-motgpwr25-media-clear-frost-5.jpg | rp-motgpwr25-clear-front.webp | 84, 80 |
 | cckp3-motgstl26-media-smoke-frost-3.jpg | rp-motgstl26-smoke-side.webp | 84, 80 |
-| cckp3-motgstl26-media-smoke-frost-12.jpg | rp-motgstl26-smoke-back.webp | 84, 80 |
 | cckp3-motgstl26-media-smoke-frost-5.jpg | rp-motgstl26-smoke-front.webp | 84, 80 |
 | cckp3-motgstl26-media-clear-frost-3.jpg | rp-motgstl26-clear-side.webp | 84, 80 |
-| cckp3-motgstl26-media-clear-frost-12.jpg | rp-motgstl26-clear-back.webp | 84, 80 |
 | cckp3-motgstl26-media-clear-frost-5.jpg | rp-motgstl26-clear-front.webp | 84, 80 |
 | cckp3-samga17-media-clear-frost-3.jpg | rp-samga17-clear-side.webp | 84, 80 |
-| cckp3-samga17-media-clear-frost-12.jpg | rp-samga17-clear-back.webp | 84, 80 |
 | cckp3-samga17-media-clear-frost-5.jpg | rp-samga17-clear-front.webp | 84, 80 |
 | cckp3-samga37-media-clear-frost-3.jpg | rp-samga37-clear-side.webp | 84, 80 |
-| cckp3-samga37-media-clear-frost-12.jpg | rp-samga37-clear-back.webp | 84, 80 |
 | cckp3-samga37-media-clear-frost-5.jpg | rp-samga37-clear-front.webp | 84, 80 |
 | cckp3-samgs24-media-clear-frost-1.jpg | rp-samgs24-clear-angle.webp | 84, 80 |
 | cckp3-samgs24-media-clear-frost-3.jpg | rp-samgs24-clear-side.webp | 84, 80 |
 | cckp3-samgs24-media-clear-frost-4.jpg | rp-samgs24-clear-side2.webp | 84, 80 |
-| cckp3-samgs24-media-clear-frost-12.jpg | rp-samgs24-clear-back.webp | 84, 80 |
 | cckp3-samgs24-media-clear-frost-5.jpg | rp-samgs24-clear-front.webp | 84, 80 |
-| cckp3-samgs24fe-media-clear-frost-1.jpg | rp-samgs24fe-clear-angle.webp | 84, 80 |
-| cckp3-samgs24fe-media-clear-frost-3.jpg | rp-samgs24fe-clear-side.webp | 84, 80 |
-| cckp3-samgs24fe-media-clear-frost-4.jpg | rp-samgs24fe-clear-side2.webp | 84, 80 |
-| cckp3-samgs24fe-media-clear-frost-2.jpg | rp-samgs24fe-clear-back.webp | 84, 80 |
+| cckp3-samgs24fe-media-clear-frost-1.jpg | rp-samgs24fe-clear-angle.webp | 80, 80 |
+| cckp3-samgs24fe-media-clear-frost-3.jpg | rp-samgs24fe-clear-side.webp | 80, 80 |
+| cckp3-samgs24fe-media-clear-frost-4.jpg | rp-samgs24fe-clear-side2.webp | 80, 80 |
 | cckp3-samgs24fe-media-clear-frost-5.jpg | rp-samgs24fe-clear-front.webp | 84, 80 |
 | cckp3-samgs25fe-media-clear-frost-3.jpg | rp-samgs25fe-clear-side.webp | 84, 80 |
-| cckp3-samgs25fe-media-clear-frost-12.jpg | rp-samgs25fe-clear-back.webp | 84, 80 |
 | cckp3-samgs25fe-media-clear-frost-5.jpg | rp-samgs25fe-clear-front.webp | 84, 80 |
-| cckp3-samgs25u-media-smoke-frost-1.jpg | rp-samgs25u-smoke-angle.webp | 84, 80 |
+| cckp3-samgs25u-media-smoke-frost-1.jpg | rp-samgs25u-smoke-angle.webp | 80, 80 |
 | cckp3-samgs25u-media-smoke-frost-3.jpg | rp-samgs25u-smoke-side.webp | 84, 80 |
 | cckp3-samgs25u-media-smoke-frost-4.jpg | rp-samgs25u-smoke-side2.webp | 84, 80 |
-| cckp3-samgs25u-media-smoke-frost-12.jpg | rp-samgs25u-smoke-back.webp | 84, 80 |
 | cckp3-samgs25u-media-smoke-frost-5.jpg | rp-samgs25u-smoke-front.webp | 84, 80 |
-| cckp3-samgs25u-media-clear-frost-1.jpg | rp-samgs25u-clear-angle.webp | 84, 80 |
+| cckp3-samgs25u-media-clear-frost-1.jpg | rp-samgs25u-clear-angle.webp | 80, 80 |
 | cckp3-samgs25u-media-clear-frost-3.jpg | rp-samgs25u-clear-side.webp | 84, 80 |
 | cckp3-samgs25u-media-clear-frost-4.jpg | rp-samgs25u-clear-side2.webp | 84, 80 |
-| cckp3-samgs25u-media-clear-frost-12.jpg | rp-samgs25u-clear-back.webp | 84, 80 |
 | cckp3-samgs25u-media-clear-frost-5.jpg | rp-samgs25u-clear-front.webp | 84, 80 |
 | cckp3-samgs26-media-smoke-frost-3.jpg | rp-samgs26-smoke-side.webp | 84, 80 |
-| cckp3-samgs26-media-smoke-frost-12.jpg | rp-samgs26-smoke-back.webp | 84, 80 |
 | cckp3-samgs26-media-smoke-frost-5.jpg | rp-samgs26-smoke-front.webp | 84, 80 |
 | cckp3-samgs26-media-clear-frost-3.jpg | rp-samgs26-clear-side.webp | 84, 80 |
-| cckp3-samgs26-media-clear-frost-12.jpg | rp-samgs26-clear-back.webp | 84, 80 |
 | cckp3-samgs26-media-clear-frost-5.jpg | rp-samgs26-clear-front.webp | 84, 80 |
-| cckp3-samgs26fe-media-clear-frost-1.jpg | rp-samgs26fe-clear-angle.webp | 84, 80 |
+| cckp3-samgs26fe-media-clear-frost-1.jpg | rp-samgs26fe-clear-angle.webp | 80, 80 |
 | cckp3-samgs26fe-media-clear-frost-3.jpg | rp-samgs26fe-clear-side.webp | 84, 80 |
 | cckp3-samgs26fe-media-clear-frost-4.jpg | rp-samgs26fe-clear-side2.webp | 84, 80 |
-| cckp3-samgs26fe-media-clear-frost-12.jpg | rp-samgs26fe-clear-back.webp | 84, 80 |
 | cckp3-samgs26fe-media-clear-frost-5.jpg | rp-samgs26fe-clear-front.webp | 84, 80 |
 | cckp3-samgs26pl-media-smoke-frost-1.jpg | rp-samgs26pl-smoke-angle.webp | 84, 80 |
 | cckp3-samgs26pl-media-smoke-frost-3.jpg | rp-samgs26pl-smoke-side.webp | 84, 80 |
 | cckp3-samgs26pl-media-smoke-frost-4.jpg | rp-samgs26pl-smoke-side2.webp | 84, 80 |
-| cckp3-samgs26pl-media-smoke-frost-12.jpg | rp-samgs26pl-smoke-back.webp | 84, 80 |
 | cckp3-samgs26pl-media-smoke-frost-5.jpg | rp-samgs26pl-smoke-front.webp | 84, 80 |
 | cckp3-samgs26pl-media-clear-frost-1.jpg | rp-samgs26pl-clear-angle.webp | 84, 80 |
 | cckp3-samgs26pl-media-clear-frost-3.jpg | rp-samgs26pl-clear-side.webp | 84, 80 |
 | cckp3-samgs26pl-media-clear-frost-4.jpg | rp-samgs26pl-clear-side2.webp | 84, 80 |
-| cckp3-samgs26pl-media-clear-frost-12.jpg | rp-samgs26pl-clear-back.webp | 84, 80 |
 | cckp3-samgs26pl-media-clear-frost-5.jpg | rp-samgs26pl-clear-front.webp | 84, 80 |
 | cckp3-samgs26u-media-smoke-frost-3.jpg | rp-samgs26u-smoke-side.webp | 84, 80 |
-| cckp3-samgs26u-media-smoke-frost-12.jpg | rp-samgs26u-smoke-back.webp | 84, 80 |
 | cckp3-samgs26u-media-smoke-frost-5.jpg | rp-samgs26u-smoke-front.webp | 84, 80 |
 | cckp3-samgs26u-media-clear-frost-3.jpg | rp-samgs26u-clear-side.webp | 84, 80 |
-| cckp3-samgs26u-media-clear-frost-12.jpg | rp-samgs26u-clear-back.webp | 84, 80 |
 | cckp3-samgs26u-media-clear-frost-5.jpg | rp-samgs26u-clear-front.webp | 84, 80 |
 
 Each output also has a `-hd.webp` and a `-t.webp` thumbnail.

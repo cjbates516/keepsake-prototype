@@ -54,7 +54,8 @@ const priceLine=m=>!m?'Clear '+CLEAR+' · Frost '+RATED+' · Made in store.':!ki
 check('26 phones come in both cases, 3 in the clear case only, 29 are frost only or coming soon',both.length===26&&same(clear.map(short),['iPhone 12 Pro Max','iPhone 12 mini','iPhone 13 mini'])&&only.length===28&&soon.length===1&&models.length===57,{both:both.length,clear,only:only.length,soon});
 check('the 20 iPad frost phones and the 6 it keeps clear are the 26 with both cases',same(KIOSK.concat(KIOSK_CLEAR),both.map(short)));
 check('every phone with a clear case is a store phone, and no other',same(store.map(r=>r.name),both.concat(clear).map(short)),store.map(r=>r.name));
-check('both case prices and availability are clear without an unverified drop claim',both.every(m=>priceLine(m)==='Clear $44.99 · Frost $49.99 · Confirm availability in store.'));
+check('both phones with 20 ft: the price line says it right',both.every(m=>priceLine(m)==='Clear $44.99 · Frost $49.99 with 20 ft drop protection · Confirm availability in store.'),both.filter(m=>kits[m].rated.dropFt!==20));
+check('every frost phone but the Duo publishes 20 ft, the Duo none',models.every(m=>!kits[m].rated||kits[m].rated.dropFt===(m==='iPhone Duo'?undefined:20)),models.filter(m=>kits[m].rated&&kits[m].rated.dropFt!==(m==='iPhone Duo'?undefined:20)));
 check('printing a Rated Case stays locked',cfg.RATED_PRINT_READY===false&&models.every(m=>!kits[m].rated||kits[m].rated.template!=='measured'));
 
 /* ---- files ---- */
@@ -95,7 +96,7 @@ if(on('files')){
  const vendor=/\b(CCK|Nimbus9|Phantom|Balaji)\b|Custom Case Kiosk/i;
  for(const f of ['index.html','gallery.html','checkout.html','instore/index.html','instore/find.html','assets/rated-phones.js','assets/frost-cases.js','assets/shop-menu.js']){const t=read(f);
   check('no vendor name and no white back wording: '+f,!vendor.test(t)&&!/white back/i.test(t));}
- check('counter page names frost price and confirms fit in store',/Frost cases are \$49.99/.test(read('checkout.html')) && /confirms availability and fit at the counter/.test(read('checkout.html')) && !/20 ft drop protection/.test(read('checkout.html')));
+ check('counter page: frost price, 20 ft and availability together',/Frost cases are \$49\.99, with 20 ft drop protection on most phones\.[^<]*confirms availability and fit at the counter/.test(read('checkout.html')));
  for(const f of ['ocean-and-rain.html','parks-rugged.html','instore/index.html','index.html'])check('no "every case is '+CLEAR+'" promise: '+f,!/every (case|design|case design) ?·? ?\$44\.99|Cases \$44\.99,/i.test(read(f)));
  check('home: the bundle total names the clear case',home.includes('$64.98 together with a clear case'));
  check('home and Cherry Duck: no flat $44.99 on the slides, cards or intro',!/in store\. \$44\.99\.<\/p>/.test(home.replace(/Printed on a clear case in store\. \$44\.99\./g,''))&&!/<span>\$44\.99<\/span>/.test(home)&&!/\$44\.99 per case/.test(read('cherry-duck.html')));

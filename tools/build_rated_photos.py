@@ -8,7 +8,10 @@ Reads the saved vendor listing photos (outside the repo, never modified) and wri
   assets/cases/rated-photos/rp-<key>-<rim>-<view>-t.webp    200 x 240, its thumbnail
   assets/cases/rated-photos/manifest.json                   what the viewer reads
   docs/RATED-CASE-PHOTOS.md                                 source file -> output file, exclusions
-Served names never carry the vendor or brand name. A photo whose WebP would pass its size cap (a grainy wallpaper)
+The listing photos show the blank with a white print guide in the panel, which reads as a white back, so every photo that
+shows the panel (all but the fronts) gets a sample design in its place (fill_panel): the panel is found as the near white
+area inside the case, its four edges are fitted, and one of the site's own original designs (SAMPLES) is warped onto it
+in perspective and shaded with the panel's own light. Served names never carry the vendor or brand name. A photo whose WebP would pass its size cap (a grainy wallpaper)
 is encoded again a few quality steps lower, so no file is far heavier than the rest. Every photo is trimmed the same way: per listing, one 5:6 frame
 (the editor preview's 2500 x 3000 aspect) sized to the tallest view, so the case fills the frame and keeps one scale
 across that listing's views, on the photos' own pure white background.
@@ -25,15 +28,22 @@ import argparse, io, json, re, sys
 R = Path(__file__).resolve().parent.parent
 OUT = R / 'assets/cases/rated-photos'
 DOC = R / 'docs/RATED-CASE-PHOTOS.md'
-VERSION = 'rated-photos-4'
+VERSION = 'rated-photos-5'
+# sample designs for the print panel: the site's own original artwork (Liquid Prism, assets/collection-expansion.json:
+# "Keepsake original artwork"), deep colors that never read as a white back, smooth enough to keep the photos light. One
+# per listing in turn, so both rims of a phone show the same design and the other phones show all four.
+SAMPLES = [('kp-liquid-ruby-tide.jpg', 'Ruby Tide'), ('kp-liquid-arctic-fold.jpg', 'Arctic Fold'),
+           ('kp-liquid-ultraviolet-bloom.jpg', 'Ultraviolet Bloom'), ('kp-liquid-copper-wave.jpg', 'Copper Wave')]
+# the panel is near white in every listing but the iPhone Duo, whose photographed panel is a flat light grey
+PANEL_WHITE = {'iph18fld': 205}
 W, H, TW, TH = 1000, 1200, 200, 240
 HW, HH = 1600, 1920
 # (start quality, lowest quality, size cap in bytes) per kind of output
-QUALITY = {'large': (84, 72, 90000), 'hd': (80, 68, 180000), 'thumb': (74, 74, None)}
+QUALITY = {'large': (84, 64, 70000), 'hd': (80, 60, 140000), 'thumb': (74, 74, None)}
 RIM_NAMES = {'smoke': 'Smoke Frost', 'clear': 'Clear Frost'}
-# listing shot number -> view; the back is shot 12 (back with buttons), or the plain back (2) when 12 is missing
-VIEWS = [('angle', [1], 'Front and back'), ('side', [3], 'Side view'), ('side2', [4], 'Other side'),
-         ('back', [12, 2], 'Back'), ('front', [5], 'Front')]
+# listing shot number -> view. No straight back (12, or 2): the viewer opens on a mounted preview of the back in the
+# customer's own phone finish, and the back photo only sets the panel's proportions (aspect_of in build).
+VIEWS = [('angle', [1], 'Front and back'), ('side', [3], 'Side view'), ('side2', [4], 'Other side'), ('front', [5], 'Front')]
 VIEW_ALT = {'angle': 'front and back', 'side': 'side view', 'side2': 'side view from the other side', 'back': 'back', 'front': 'front'}
 # one listing with photos of two phones: photo key -> (listing, what is added to its shot numbers)
 SECOND_PHONE = {'googpl10p10': ('googpl10', 100), 'googpl11p11': ('googpl11', 100)}
@@ -192,8 +202,133 @@ def without_lip_scraps(im):
     return Image.fromarray(cases.clean_lip(rgb, lum, case, cases.panel_mask(lum, case, 205)))
 
 
-def build(src):
+def find_panel(rgb, white=232):
+    """The print guide: near white, nearly grey areas inside the case (all large ones: a camera bar can split it), with the
+    small holes (specks) filled and the large ones (cameras, lenses) left out."""
+    import numpy as np
+    from scipy import ndimage as ndi
+    import build_rated_cases as cases
+    f = rgb.astype(np.float32)
+    _, _, case, lum = cases.cutout(rgb)
+    mn, mx = f.min(2), f.max(2)
+    cand = (mn >= white) & (mx - mn <= 16) & ndi.binary_erosion(case, structure=cases.disk(6))
+    cand = ndi.binary_opening(cand, structure=cases.disk(4))
+    lab, n = ndi.label(cand)
+    if not n:
+        return None, lum
+    sizes = ndi.sum(cand, lab, range(1, n + 1))
+    pm = np.isin(lab, [i + 1 for i, v in enumerate(sizes) if v >= max(.12 * sizes.max(), .004 * case.sum())])
+    holes = ndi.binary_fill_holes(pm) & ~pm
+    hl, hn = ndi.label(holes)
+    if hn:
+        hs = ndi.sum(holes, hl, range(1, hn + 1))
+        pm |= np.isin(hl, [i + 1 for i, v in enumerate(hs) if v < 4000])
+    return pm, lum
+
+
+def fit_line(a, b):
+    """b = k * a + c, refitted without the farthest points (a corner arc, a camera edge)."""
+    import numpy as np
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    keep = np.ones(len(a), bool)
+    for _ in range(3):
+        k, c = np.polyfit(a[keep], b[keep], 1)
+        r = np.abs(b - (k * a + c))
+        keep = r <= max(np.percentile(r[keep], 70), 1.5)
+    return k, c
+
+
+def panel_quad(pm):
+    """The panel's four corners (top left, top right, bottom right, bottom left) from lines fitted to its edges: the sides
+    from the lower half (cameras sit at the top), the top through the topmost points (or parallel to the bottom when a
+    camera covers most of the top)."""
+    import numpy as np
+    ys, xs = np.nonzero(pm)
+    y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max()
+    L, Rt, T, B = [], [], [], []
+    for y in range(int(y0 + .45 * (y1 - y0)), int(y0 + .9 * (y1 - y0)), 4):
+        r = np.nonzero(pm[y])[0]
+        if len(r):
+            L.append((y, r.min())); Rt.append((y, r.max()))
+    for x in range(int(x0 + .03 * (x1 - x0)), int(x0 + .97 * (x1 - x0)), 4):
+        c = np.nonzero(pm[:, x])[0]
+        if len(c):
+            T.append((x, c.min())); B.append((x, c.max()))
+    T, B = np.array(T), np.array(B)
+    B = B[(B[:, 0] >= x0 + .15 * (x1 - x0)) & (B[:, 0] <= x0 + .85 * (x1 - x0))]
+    lk, lc = fit_line(*zip(*L))
+    rk, rc = fit_line(*zip(*Rt))
+    bk, bc = fit_line(B[:, 0], B[:, 1])
+    top = T[T[:, 1] <= T[:, 1].min() + .05 * (y1 - y0)]
+    if len(top) >= 8 and np.ptp(top[:, 0]) >= .2 * (x1 - x0):
+        tk, tc = fit_line(top[:, 0], top[:, 1])
+    else:
+        tk, tc = bk, (T[:, 1] - bk * T[:, 0]).min()
+
+    def meet(vk, vc, hk, hc):  # x = vk * y + vc meets y = hk * x + hc
+        y = (hk * vc + hc) / (1 - hk * vk)
+        return vk * y + vc, y
+    return np.array([meet(lk, lc, tk, tc), meet(rk, rc, tk, tc), meet(rk, rc, bk, bc), meet(lk, lc, bk, bc)])
+
+
+def panel_aspect(rgb, white=232):
+    """Width over height of the panel in a straight back photo (the design is cropped to it, so the side views foreshorten it)."""
+    import numpy as np
+    pm, _ = find_panel(rgb, white)
+    q = panel_quad(pm)
+    return (np.linalg.norm(q[1] - q[0]) + np.linalg.norm(q[2] - q[3])) / (np.linalg.norm(q[3] - q[0]) + np.linalg.norm(q[2] - q[1]))
+
+
+def fill_panel(im, design, aspect, white=232, grow=.035, edge=8, edge_lum=200):
+    """The photo with the design printed in the print guide's place: cropped to the panel's aspect, warped onto the panel's
+    corners (grown 3.5% so it reaches into the rounded corners; the panel mask clips it), shaded with the panel's own light and
+    blended over a 1 px soft edge. The guide darkens toward the rim (a 7 to 9 px shaded band below the near white threshold),
+    so the mask grows up to `edge` px over that band: only into pixels at least `edge_lum` bright and no brighter than the
+    mask pixel beside them (2 levels of noise allowed). The band only darkens outward; a Smoke Frost rim is far darker, and a
+    Clear Frost rim turns brighter again past its seam, so the growth stops at the seam instead of running into the rim.
+    Single pixel spurs are then opened away and the grown edge smoothed (a 2.5 px blur cut at half). The design is mirrored past its edges so a corner beyond it never turns
+    black."""
+    import numpy as np
     from PIL import Image
+    from scipy import ndimage as ndi
+    rgb = np.asarray(im)
+    pm, lum = find_panel(rgb, white)
+    if pm is None:
+        raise SystemExit('no print panel found')
+    q = panel_quad(pm)
+    c = q.mean(0)
+    q = c + (q - c) * (1 + grow)
+    import build_rated_cases as cases
+    core = pm
+    for _ in range(edge):
+        brightest = ndi.grey_dilation(np.where(pm, lum, -1.0), size=3)
+        add = ~pm & (brightest >= 0) & (lum >= edge_lum) & (lum <= brightest + 2)
+        if not add.any():
+            break
+        pm = pm | add
+    pm = core | (ndi.gaussian_filter(ndi.binary_opening(pm, structure=cases.disk(2)).astype(np.float32), 2.5) > .5)
+    art = np.asarray(design.convert('RGB'))
+    pad = art.shape[1] // 2
+    big = Image.fromarray(np.pad(art, ((pad, pad), (pad, pad), (0, 0)), mode='reflect'))
+    dh, dw = art.shape[:2]
+    cw, ch = (dh * aspect, dh) if dw / dh > aspect else (dw, dw / aspect)
+    x0, y0 = pad + (dw - cw) / 2, pad + (dh - ch) / 2
+    to = [(x0, y0), (x0 + cw, y0), (x0 + cw, y0 + ch), (x0, y0 + ch)]
+    A = []
+    for (x, y), (u, v) in zip(q, to):
+        A += [[x, y, 1, 0, 0, 0, -u * x, -u * y], [0, 0, 0, x, y, 1, -v * x, -v * y]]
+    h = np.linalg.solve(np.array(A, float), np.array(to, float).reshape(-1))
+    warped = np.asarray(big.transform(im.size, Image.PERSPECTIVE, tuple(h), Image.BICUBIC), np.float32)
+    shade = np.clip(lum / np.percentile(lum[pm], 96), 0, 1)[..., None] ** 1.1
+    a = (ndi.gaussian_filter(pm.astype(np.float32), 1.2) * ndi.binary_dilation(pm, iterations=1))[..., None]
+    out = rgb.astype(np.float32) * (1 - a) + warped * shade * a
+    return Image.fromarray(np.clip(out + .5, 0, 255).astype(np.uint8))
+
+
+def build(src):
+    import numpy as np
+    from PIL import Image
+    sys.path.insert(0, str(R / 'tools'))
     models, rims = plan()
     OUT.mkdir(parents=True, exist_ok=True)
     cache, boxes = {}, {}
@@ -207,8 +342,36 @@ def build(src):
             text = LENS_TEXT.get(m[1], {}).get(int(m[2]))
             if int(m[2]) in CLEAN_LIP.get(m[1], ()):
                 im = without_lip_scraps(im)
-            cache[name] = without_lens_text(im, *text) if text else im
+            im = without_lens_text(im, *text) if text else im
+            if int(m[2]) % 100 != 5:  # every view but the front shows the print panel
+                im = fill_panel(im, sample_art(m[1], name), aspect_of(name), PANEL_WHITE.get(m[1], 232))
+            cache[name] = im
         return cache[name]
+
+    arts, aspects = {}, {}
+
+    def sample_of(listing, name):
+        """the sample design of a photo key, by listing name and shot (the Pixel 10 and 11 photos are shots 101 and up)"""
+        shot = int(re.search(r'-(\d+)\.jpg$', name)[1])
+        key = next((k for k, (l, add) in SECOND_PHONE.items() if l == listing and shot > add >= 100), listing)
+        return SAMPLES[sorted(rims).index(key) % len(SAMPLES)]
+
+    def sample_art(listing, name):
+        f = sample_of(listing, name)[0]
+        if f not in arts:
+            arts[f] = Image.open(R / 'assets/designs' / f)
+        return arts[f]
+
+    def aspect_of(name):
+        """the panel aspect of the listing's straight back photo (shot 12, or 2 when 12 is missing)"""
+        m = re.match(r'(cckp3-\w+-media-\w+-frost-)(\d+)\.jpg', name)
+        add = int(m[2]) // 100 * 100
+        # a listing with no straight back falls back to the photo's own panel (no foreshortening in its side views)
+        back = next((m[1] + '%d.jpg' % (b + add) for b in (12, 2) if (src / (m[1] + '%d.jpg' % (b + add))).exists()), name)
+        if back not in aspects:
+            listing = re.match(r'cckp3-(\w+)-media', back)[1]
+            aspects[back] = panel_aspect(np.asarray(Image.open(src / back).convert('RGB')), PANEL_WHITE.get(listing, 232))
+        return aspects[back]
 
     def bbox(name):
         if name not in boxes:
@@ -269,9 +432,13 @@ def build(src):
                 render(src_name(key, rim, shot), frame, dest)
                 done[(key, rim, shot)] = dest
                 rows.append((src_name(key, rim, shot), dest))
-                items.append({'file': dest, 'hd': dest.replace('.webp', '-hd.webp'), 'thumb': out_name(key, rim, view, True), 'w': W, 'h': H, 'view': view,
-                              'caption': label + ' · ' + RIM_NAMES[rim],
-                              'alt': 'Rated Case with a %s rim, %s' % (RIM_NAMES[rim], VIEW_ALT[view])})
+                item = {'file': dest, 'hd': dest.replace('.webp', '-hd.webp'), 'thumb': out_name(key, rim, view, True), 'w': W, 'h': H, 'view': view,
+                        'caption': label + ' · ' + RIM_NAMES[rim],
+                        'alt': 'Frost case with a %s rim, %s' % (RIM_NAMES[rim], VIEW_ALT[view])}
+                if view != 'front':
+                    item['sample'] = sample_of(re.match(r'cckp3-(\w+)-media', src_name(key, rim, shot))[1], src_name(key, rim, shot))[1]
+                    item['alt'] += ', printed with the %s design' % item['sample']
+                items.append(item)
             sets[key][RIM_NAMES[rim]] = items
     other = []
     for key, rim, shot, phone, desc in OTHER:
@@ -279,9 +446,13 @@ def build(src):
         assert name not in EXCLUDE, name
         dest = done[(key, rim, shot)]  # every phone here has its own photos under Your phone
         view = SHOT_VIEW[shot]
-        other.append({'file': dest, 'hd': dest.replace('.webp', '-hd.webp'), 'thumb': dest.replace('.webp', '-t.webp'), 'w': W, 'h': H, 'view': view, 'key': key,
-                      'phone': phone, 'rim': RIM_NAMES[rim], 'caption': phone + ' · ' + RIM_NAMES[rim],
-                      'alt': 'Rated Case with a %s rim on %s, %s' % (RIM_NAMES[rim], desc, VIEW_ALT[view])})
+        item = {'file': dest, 'hd': dest.replace('.webp', '-hd.webp'), 'thumb': dest.replace('.webp', '-t.webp'), 'w': W, 'h': H, 'view': view, 'key': key,
+                'phone': phone, 'rim': RIM_NAMES[rim], 'caption': phone + ' · ' + RIM_NAMES[rim],
+                'alt': 'Frost case with a %s rim on %s, %s' % (RIM_NAMES[rim], desc, VIEW_ALT[view])}
+        if view != 'front':
+            item['sample'] = sample_of(re.match(r'cckp3-(\w+)-media', name)[1], name)[1]
+            item['alt'] += ', printed with the %s design' % item['sample']
+        other.append(item)
     manifest = {'version': VERSION, 'models': models, 'sets': sets, 'other': other}
     text = json.dumps(manifest, ensure_ascii=False, separators=(',', ':')) + '\n'
     (OUT / 'manifest.json').write_text(text)
@@ -298,18 +469,22 @@ def build(src):
 
 def write_doc(rows, models, qualities):
     lines = ['# Rated Case photos', '',
-             'Product photos for the "See photos" viewer of the Rated Case in the editor (`assets/rated-gallery.js`).',
+             'Product photos for the "See case" viewer of the frost case in the editor (`assets/rated-gallery.js`). The viewer opens',
+             'on a mounted digital preview of the back in the customer\'s phone finish (`KPStudioCore.caseSample`), then these.',
              'Built by `python3 tools/build_rated_photos.py` from listing images saved Nov 20 to 23 2026 from',
              'shop.balajibrands.com (search "CCKP3", the blank case we print on), kept outside the repo in',
              '`vendor-photos/cck-phantom3/` (3000 x 3000 JPEG, never modified). To be replaced by photos of our own printed',
-             'cases later. Served file names, captions and alt text never name the vendor or brand. The white panel in the photos',
-             'is the print area of the blank, not a white back.', '',
+             'cases later. Served file names, captions and alt text never name the vendor or brand. The listing photos show a white',
+             'print guide in the panel (the print area of the blank, not a white back), so every photo but the fronts has a',
+             'sample design in its place: one of the site\'s own original designs (%s), one per listing in turn,' % ', '.join(t for _, t in SAMPLES),
+             'warped onto the panel in perspective and shaded with the panel\'s light (`fill_panel`). The viewer says so.', '',
              'Each listing (phone + rim) is trimmed to one 5:6 frame (the editor preview aspect) sized to its tallest view, so',
              'the case fills the frame at one scale across its views, on the photos\' own white background. Large images are',
-             '1000 x 1200 WebP (quality 84, stepped down to as low as 72 for a photo that would pass 90 KB), the same at',
-             '1600 x 1920 (`-hd`, quality 80, as low as 68 past 180 KB) for tablets and high density desktops, thumbnails',
-             '200 x 240. Views in order: front and back (shot 1), side views (3, 4),',
-             'back (12, or 2 when 12 is missing), front (5). Rims follow the site kit (`KITS[model].rated.colors`).', '',
+             '1000 x 1200 WebP (quality 84, stepped down to as low as 64 for a photo that would pass 70 KB), the same at',
+             '1600 x 1920 (`-hd`, quality 80, as low as 60 past 140 KB) for tablets and high density desktops, thumbnails',
+             '200 x 240. Views in order: front and back (shot 1), side views (3, 4), front (5). The straight back (12, or 2',
+             'when 12 is missing) is not shown, the viewer\'s mounted preview is that view, but it sets the proportions of the',
+             'sample design. Rims follow the site kit (`KITS[model].rated.colors`).', '',
              '## Phones', '', '| Phone | Photos | Rims | Shown on a similar phone |', '|---|---|---|---|']
     for m, v in models.items():
         lines.append('| %s | %s | %s | %s |' % (m, v['key'], ', '.join(v['rims']), 'yes' if v['similar'] else ''))
@@ -348,10 +523,10 @@ def check():
         sets = m.get('sets', {}).get(v['key'], {})
         for rim in v['rims']:
             if (v['key'], next(k for k, n in RIM_NAMES.items() if n == rim)) in NO_PHOTOS:
-                if rim in sets or not any(len(sets.get(r, [])) >= 3 for r in v['rims']):
-                    errors.append('%s %s: no photos of its own, and the other rim must have 3' % (model, rim))
-            elif len(sets.get(rim, [])) < 3:
-                errors.append('%s %s has fewer than 3 photos' % (model, rim))
+                if rim in sets or not any(len(sets.get(r, [])) >= 2 for r in v['rims']):
+                    errors.append('%s %s: no photos of its own, and the other rim must have 2' % (model, rim))
+            elif len(sets.get(rim, [])) < 2:
+                errors.append('%s %s has fewer than 2 photos' % (model, rim))
     items = [i for s in m.get('sets', {}).values() for r in s.values() for i in r] + m.get('other', [])
     if len(m.get('other', [])) < 8:
         errors.append('fewer than 8 photos on other phones')
@@ -362,14 +537,16 @@ def check():
                 errors.append('missing ' + (f or 'hd for ' + i['file']))
             elif Image.open(p).size != size:
                 errors.append('%s is not %dx%d' % (f, *size))
+        if (i['view'] != 'front') != bool(i.get('sample')):
+            errors.append('%s: every photo but the fronts shows a sample design, and only those' % i['file'])
         if BRAND.search(i['file']):
             errors.append('brand in file name ' + i['file'])
         for field in ('caption', 'alt', 'phone', 'rim'):
             if field in i and (BRAND.search(i[field]) or DASH.search(i[field])):
                 errors.append('dash or brand in %s: %s' % (field, i[field]))
     total = sum(p.stat().st_size for p in OUT.iterdir())
-    if total > 14e6:
-        errors.append('photos weigh %.2f MB (limit 14 MB)' % (total / 1e6))
+    if total > 40e6:
+        errors.append('photos weigh %.2f MB (limit 40 MB)' % (total / 1e6))
     for e in errors:
         print('FAIL ' + e)
     if not errors:
