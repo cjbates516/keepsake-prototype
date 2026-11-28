@@ -172,7 +172,7 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
 <link rel="stylesheet" href="assets/shop-menu.css?v=narrow-rail-20261124"><script src="assets/seasonal-visibility.js"></script><script src="assets/shop-menu.js?v=arrivals-20261125" defer></script><link rel="stylesheet" href="assets/case-zoom.css?v=rated-all-20261124">
 <link rel="stylesheet" href="assets/accessories.css">
 <link rel="stylesheet" href="assets/design-editor.css?v=case-gestures-20261124-rated-all-20261124">
-<!-- Rated Case photos: the See photos button and its viewer (assets/rated-gallery.js) -->
+<!-- Frost case photos: the See case button and its viewer (assets/rated-gallery.js) -->
 <link rel="stylesheet" href="assets/rated-gallery.css?v=rated-photos-4">
 <script>window.KP_EDITOR=!new URLSearchParams(location.search).has('cal')&&new URLSearchParams(location.search).get('staff')!=='1';</script>
 <script src="assets/accessory-catalog.js"></script>
@@ -246,7 +246,7 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
             </button>
             <button type="button" id="ctRated" class="ctCard" data-ct="Rated Case" aria-pressed="false">
               <span class="ctPhoto"><canvas id="ctThumbRated" width="144" height="264" aria-hidden="true"></canvas></span>
-              <strong>Frost case</strong><small id="ctPriceRated">$49.99 · Confirm availability in store</small>
+              <strong>Frost case</strong><small id="ctPriceRated">$49.99 · 20 ft drop protection · Confirm availability in store</small>
             </button>
           </div>
 
@@ -640,7 +640,7 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
     Object.keys(RATED).forEach(function(m){
       var k=KITS[m],key=RATED[m];if(!k)return;
       var colors=rims(key);
-      k.rated={cameraKey:key,fit:k.fit,outD:k.outD,camD:k.camD,light:'rated-light.jpg',view:'view-rated-'+key+'.png',file:colors[0].f,colors:colors,template:'estimate'};
+      k.rated={cameraKey:key,fit:k.fit,outD:k.outD,camD:k.camD,light:'rated-light.jpg',view:'view-rated-'+key+'.png',file:colors[0].f,colors:colors,template:'estimate',dropFt:20};
     });
     /* these two masks were cut by the clear view mask, so their Smoke Frost photos show a sliver of the white guide (edge px) */
     ['Samsung Galaxy S26','Samsung Galaxy S26 Ultra'].forEach(function(m){KITS[m].rated.colors[0].edge=10;});
@@ -685,7 +685,7 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
         fit:{x:tenth(at[0]-mm[0]*s/2),y:tenth(at[1]-mm[1]*s/2),sx:s,sy:s},
         outD:roundRect.apply(null,b.body),camD:roundRect.apply(null,b.cam.concat(camR)),box:b.body.slice(0,4),
         textBounds:{cx:b.name[0],yTop:b.name[1],yBot:b.name[2]},colors:[{n:'As shown',h:b.back}],
-        rated:{light:'rated-light.jpg',view:view,colors:rims(key),template:'estimate'}};
+        rated:{light:'rated-light.jpg',view:view,colors:rims(key),template:'estimate',dropFt:20}};
     });
     var duo=KITS['iPhone Duo'];
     if(duo){ delete duo.rated.dropFt; duo.rated.flatPanel=true; duo.noLayouts=true; duo.noGlass=true; }
@@ -3528,7 +3528,7 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
 <script src="assets/design-editor.js?v=confetti-20261127"></script>
 <script src="assets/phone-first.js?v=20261125-sitewide"></script>
 <!-- Rated Case photos: after the editor, so the button joins its case row (tools/build_rated_photos.py makes the photos) -->
-<script src="assets/rated-gallery.js?v=mounted-frost-20261124"></script>
+<script src="assets/rated-gallery.js?v=photos-20261128"></script>
 <script>
   document.addEventListener('click',function(e){
     var t=e.target.closest ? e.target.closest('.kpAllTgl') : null;
