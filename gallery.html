@@ -329,7 +329,8 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
         if(cv.dataset.file===file)cv.closest('button').querySelector('.zoom-hint').textContent='Preview unavailable';
       });
     };
-    img.src = 'assets/designs/thumbs/' + file;
+    var record=designs.find(function(d){return d.file===file;});
+    img.src = 'assets/designs/thumbs/' + file + (record&&record.thumbnail_version?'?v='+encodeURIComponent(record.thumbnail_version):'');
     designImgs[file] = img;
   }
 

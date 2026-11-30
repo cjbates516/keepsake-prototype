@@ -9162,6 +9162,7 @@
 },
 {
 "file": "clear-daisy-scatter-transparent.png",
+    "thumbnail_version": "clear-alpha-20261130",
 "title": "Clear daisy scatter transparent",
 "category": "Clear",
 "hash": "ee115b49a725",
@@ -9232,6 +9233,7 @@
 },
 {
 "file": "clear-wildflower-meadow-transparent.png",
+    "thumbnail_version": "clear-alpha-20261130",
 "title": "Clear wildflower meadow transparent",
 "category": "Clear",
 "hash": "6f224411859b",
