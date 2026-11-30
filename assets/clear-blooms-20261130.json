@@ -1,0 +1,302 @@
+[
+  {
+    "id": "petal-parade",
+    "file": "kp-clear-petal-flowers.png",
+    "name": "Petal Parade",
+    "group": "flowers",
+    "shape": "petal",
+    "seed": 113,
+    "palettes": [
+      [
+        "Cherry Blossom",
+        [
+          "#EB6785",
+          "#F7BBCB",
+          "#D74465",
+          "#F6D481",
+          "#668B6D"
+        ]
+      ],
+      [
+        "Cornflower",
+        [
+          "#559AC9",
+          "#BCDDEA",
+          "#406FB4",
+          "#F0CE6E",
+          "#789C91"
+        ]
+      ],
+      [
+        "Golden Hour",
+        [
+          "#EEAC54",
+          "#F8D992",
+          "#D77750",
+          "#FAECCA",
+          "#79926A"
+        ]
+      ]
+    ],
+    "sources": [
+      "assets/designs/source/clear-icons-20261130/kp-clear-petal-flowers.svg",
+      "assets/designs/source/clear-icons-20261130/kp-clear-petal-flowers-c1.svg",
+      "assets/designs/source/clear-icons-20261130/kp-clear-petal-flowers-c2.svg"
+    ],
+    "outputs": [
+      "assets/designs/kp-clear-petal-flowers.png",
+      "assets/designs/colorways/kp-clear-petal-flowers-c1.png",
+      "assets/designs/colorways/kp-clear-petal-flowers-c2.png"
+    ]
+  },
+  {
+    "id": "wildflower-waltz",
+    "file": "kp-clear-wildflower-waltz.png",
+    "name": "Wildflower Waltz",
+    "group": "flowers",
+    "shape": "sprig",
+    "seed": 349,
+    "palettes": [
+      [
+        "Lavender Meadow",
+        [
+          "#A989CD",
+          "#D7C5EA",
+          "#8261A9",
+          "#F0D98A",
+          "#71917A"
+        ]
+      ],
+      [
+        "Peach Garden",
+        [
+          "#ED9D82",
+          "#F8CEB6",
+          "#D87969",
+          "#F4DB97",
+          "#729780"
+        ]
+      ],
+      [
+        "Bluebell Garden",
+        [
+          "#6A9FD1",
+          "#BBD8EC",
+          "#547CB6",
+          "#EBCB71",
+          "#779C86"
+        ]
+      ]
+    ],
+    "sources": [
+      "assets/designs/source/clear-icons-20261130/kp-clear-wildflower-waltz.svg",
+      "assets/designs/source/clear-icons-20261130/kp-clear-wildflower-waltz-c1.svg",
+      "assets/designs/source/clear-icons-20261130/kp-clear-wildflower-waltz-c2.svg"
+    ],
+    "outputs": [
+      "assets/designs/kp-clear-wildflower-waltz.png",
+      "assets/designs/colorways/kp-clear-wildflower-waltz-c1.png",
+      "assets/designs/colorways/kp-clear-wildflower-waltz-c2.png"
+    ]
+  },
+  {
+    "id": "butterfly-drift",
+    "file": "kp-clear-butterfly-drift.png",
+    "name": "Butterfly Drift",
+    "group": "botanicals",
+    "shape": "butterfly",
+    "seed": 632,
+    "palettes": [
+      [
+        "Lilac Wings",
+        [
+          "#A18AC9",
+          "#D6C4EC",
+          "#70549C",
+          "#F0DDA4",
+          "#8997B6"
+        ]
+      ],
+      [
+        "Blue Morpho",
+        [
+          "#408EB9",
+          "#9CD4E4",
+          "#235F8F",
+          "#D2F0EE",
+          "#759DB2"
+        ]
+      ],
+      [
+        "Sunset Wings",
+        [
+          "#E68574",
+          "#F4BD9E",
+          "#B95863",
+          "#F9DEA0",
+          "#D0A77B"
+        ]
+      ]
+    ],
+    "sources": [
+      "assets/designs/source/clear-icons-20261130/kp-clear-butterfly-drift.svg",
+      "assets/designs/source/clear-icons-20261130/kp-clear-butterfly-drift-c1.svg",
+      "assets/designs/source/clear-icons-20261130/kp-clear-butterfly-drift-c2.svg"
+    ],
+    "outputs": [
+      "assets/designs/kp-clear-butterfly-drift.png",
+      "assets/designs/colorways/kp-clear-butterfly-drift-c1.png",
+      "assets/designs/colorways/kp-clear-butterfly-drift-c2.png"
+    ]
+  },
+  {
+    "id": "meadow-wings",
+    "file": "kp-clear-butterfly-meadow.png",
+    "name": "Meadow Wings",
+    "group": "botanicals",
+    "shape": "wings",
+    "seed": 925,
+    "palettes": [
+      [
+        "Mint & Peach",
+        [
+          "#7AAE9C",
+          "#EFB6A1",
+          "#467F75",
+          "#F5DCC6",
+          "#6B9B8A"
+        ]
+      ],
+      [
+        "Rose & Honey",
+        [
+          "#D7879D",
+          "#EAC266",
+          "#AD5F7A",
+          "#F4D4DE",
+          "#AE9365"
+        ]
+      ],
+      [
+        "Blue & Lavender",
+        [
+          "#76A9CB",
+          "#BAA4D4",
+          "#577AA8",
+          "#E1D5EE",
+          "#929AC4"
+        ]
+      ]
+    ],
+    "sources": [
+      "assets/designs/source/clear-icons-20261130/kp-clear-butterfly-meadow.svg",
+      "assets/designs/source/clear-icons-20261130/kp-clear-butterfly-meadow-c1.svg",
+      "assets/designs/source/clear-icons-20261130/kp-clear-butterfly-meadow-c2.svg"
+    ],
+    "outputs": [
+      "assets/designs/kp-clear-butterfly-meadow.png",
+      "assets/designs/colorways/kp-clear-butterfly-meadow-c1.png",
+      "assets/designs/colorways/kp-clear-butterfly-meadow-c2.png"
+    ]
+  },
+  {
+    "id": "heart-confetti",
+    "file": "kp-clear-hearts-confetti.png",
+    "name": "Heart Confetti",
+    "group": "hearts",
+    "shape": "heart",
+    "seed": 1468,
+    "palettes": [
+      [
+        "Cherry Crush",
+        [
+          "#D93358",
+          "#EF6B8C",
+          "#A8274E",
+          "#F8BBCC",
+          "#EE916D"
+        ]
+      ],
+      [
+        "Candy Pastel",
+        [
+          "#D99BB8",
+          "#A49ACF",
+          "#BC739B",
+          "#B5D4DF",
+          "#EAC496"
+        ]
+      ],
+      [
+        "Ocean Hearts",
+        [
+          "#328BA1",
+          "#76BBC2",
+          "#265C82",
+          "#B5DFDB",
+          "#8496C2"
+        ]
+      ]
+    ],
+    "sources": [
+      "assets/designs/source/clear-icons-20261130/kp-clear-hearts-confetti.svg",
+      "assets/designs/source/clear-icons-20261130/kp-clear-hearts-confetti-c1.svg",
+      "assets/designs/source/clear-icons-20261130/kp-clear-hearts-confetti-c2.svg"
+    ],
+    "outputs": [
+      "assets/designs/kp-clear-hearts-confetti.png",
+      "assets/designs/colorways/kp-clear-hearts-confetti-c1.png",
+      "assets/designs/colorways/kp-clear-hearts-confetti-c2.png"
+    ]
+  },
+  {
+    "id": "sweetheart-sketch",
+    "file": "kp-clear-hearts-sketch.png",
+    "name": "Sweetheart Sketch",
+    "group": "hearts",
+    "shape": "sketch",
+    "seed": 2283,
+    "palettes": [
+      [
+        "Rose Ink",
+        [
+          "#C95C7D",
+          "#EDACC2",
+          "#963D61",
+          "#F4D1DE",
+          "#D985A2"
+        ]
+      ],
+      [
+        "Violet Ink",
+        [
+          "#9674B5",
+          "#C7B1E0",
+          "#6D4E92",
+          "#E3D2F0",
+          "#AC97CD"
+        ]
+      ],
+      [
+        "Sea Glass",
+        [
+          "#448D93",
+          "#91C8C2",
+          "#2C646F",
+          "#C4E5DE",
+          "#6CA9B7"
+        ]
+      ]
+    ],
+    "sources": [
+      "assets/designs/source/clear-icons-20261130/kp-clear-hearts-sketch.svg",
+      "assets/designs/source/clear-icons-20261130/kp-clear-hearts-sketch-c1.svg",
+      "assets/designs/source/clear-icons-20261130/kp-clear-hearts-sketch-c2.svg"
+    ],
+    "outputs": [
+      "assets/designs/kp-clear-hearts-sketch.png",
+      "assets/designs/colorways/kp-clear-hearts-sketch-c1.png",
+      "assets/designs/colorways/kp-clear-hearts-sketch-c2.png"
+    ]
+  }
+]

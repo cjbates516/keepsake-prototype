@@ -249,7 +249,7 @@
 <link rel="stylesheet" href="../assets/accessories.css">
 <script src="../assets/accessory-catalog.js"></script>
 <script src="../assets/accessories.js?v=2"></script>
-<link rel="stylesheet" href="../assets/phone-series.css?v=20261125"><script src="../assets/phone-series.js?v=20261125"></script><link rel="stylesheet" href="../assets/clear-icons.css?v=20261130"><script src="../assets/clear-icons.js?v=20261130"></script></head>
+<link rel="stylesheet" href="../assets/phone-series.css?v=20261125"><script src="../assets/phone-series.js?v=20261125"></script><link rel="stylesheet" href="../assets/clear-icons.css?v=20261130"><script src="../assets/clear-icons.js?v=blooms-20261130"></script></head>
 <body>
 <div class="wrap">
 <div id="connectionNotice" role="status" hidden>You’re offline. Previously viewed designs may still work. Ask a team member if a preview won’t load.</div>
@@ -352,8 +352,8 @@
 
 
 <div id="idleNotice" hidden role="status"><span>Still browsing? This screen will reset soon.</span><button type="button" class="ghost" id="keepBrowsing">Keep browsing</button></div>
-<script src="../assets/colorway-catalog.js?v=confetti-20261127"></script>
-<script src="../assets/design-colorways.js?v=confetti-20261127"></script>
+<script src="../assets/colorway-catalog.js?v=clear-blooms-20261130"></script>
+<script src="../assets/design-colorways.js?v=clear-blooms-20261130"></script>
 <script src="../assets/print-layouts.js?v=rated-all-20261124"></script><script src="../assets/rated-phones.js?v=drop-20261128"></script>
 <script src="../assets/kp-config.js"></script>
 <script src="../assets/seasonal-visibility.js"></script><script src="../assets/case-shell.js?v=clear-mounted-2"></script>
@@ -609,6 +609,7 @@
     $('colorwayPicker').querySelector('p').textContent=(KPDesignColorways.profile({__kpDesignFile:d.file})||{}).label?'Choose your color':'Choose your background';
     $('colorwayButtons').innerHTML=options.map(function(c){return '<button type="button" data-colorway="'+esc(c.id)+'" aria-pressed="'+(c.id===state.colorway)+'" style="min-height:52px;font-family:inherit;font-size:18px;font-weight:700;border:2px solid '+(c.id===state.colorway?'#dc282e':'#ddd')+';border-radius:10px;background:#fff;color:#191921;padding:10px"><span aria-hidden="true" style="display:inline-block;width:18px;height:18px;border:1px solid #aaa;border-radius:50%;vertical-align:middle;margin-right:8px;background:'+esc(c.bg||'#dedee3')+'"></span>'+esc(c.name)+'</button>';}).join('');
     var profile=KPDesignColorways.profile({__kpDesignFile:d.file});
+    if(profile&&profile.transparentVariants)$('colorwayPicker').querySelector('p').textContent='Choose your icon colors · Background stays clear';
     if(profile&&profile.label){
       $('colorwayButtons').querySelectorAll('button').forEach(function(button,i){
         var choice=options[i],im=document.createElement('img');im.alt='';im.width=32;im.height=44;

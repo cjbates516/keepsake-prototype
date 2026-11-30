@@ -8,7 +8,7 @@
 "BTH": 24,
 "CAR": 6,
 "CEL": 32,
-"CLR": 33,
+"CLR": 39,
 "COQ": 34,
 "CST": 28,
 "DOT": 20,
@@ -2904,6 +2904,30 @@
 "kp-cherry-dot.png": {
 "c": "FRU",
 "n": 70
+},
+"kp-clear-butterfly-drift.png": {
+"c": "CLR",
+"n": 34
+},
+"kp-clear-butterfly-meadow.png": {
+"c": "CLR",
+"n": 36
+},
+"kp-clear-hearts-confetti.png": {
+"c": "CLR",
+"n": 35
+},
+"kp-clear-hearts-sketch.png": {
+"c": "CLR",
+"n": 38
+},
+"kp-clear-petal-flowers.png": {
+"c": "CLR",
+"n": 37
+},
+"kp-clear-wildflower-waltz.png": {
+"c": "CLR",
+"n": 39
 },
 "kp-clementines-clear.png": {
 "c": "CLR",

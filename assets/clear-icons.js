@@ -15,7 +15,7 @@
     if (/dais|sunflower|groovy-flowers|watercolor-blooms/.test(file)) return 'flowers';
     return 'playful';
   }
-  function matches(design, id) { return design.category==='Clear' && (normalize(id)==='all' || group(design.file)===id); }
+  function matches(design, id) { return design.category==='Clear' && (normalize(id)==='all' || (design.clearMotif || group(design.file))===id); }
   function render(host, selected, designs) {
     var counts={}; groups.forEach(function(g){counts[g.id]=designs.filter(function(d){return matches(d,g.id);}).length;});
     host.innerHTML='<p class="clear-icons-note"><strong>A little art. Your phone still shows.</strong> Flowers, hearts and playful details with clear space between them. Printed in store.</p>'+
