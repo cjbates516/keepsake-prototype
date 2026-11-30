@@ -249,7 +249,7 @@
 <link rel="stylesheet" href="../assets/accessories.css">
 <script src="../assets/accessory-catalog.js"></script>
 <script src="../assets/accessories.js?v=2"></script>
-<link rel="stylesheet" href="../assets/phone-series.css?v=20261125"><script src="../assets/phone-series.js?v=20261125"></script></head>
+<link rel="stylesheet" href="../assets/phone-series.css?v=20261125"><script src="../assets/phone-series.js?v=20261125"></script><link rel="stylesheet" href="../assets/clear-icons.css?v=20261130"><script src="../assets/clear-icons.js?v=20261130"></script></head>
 <body>
 <div class="wrap">
 <div id="connectionNotice" role="status" hidden>You’re offline. Previously viewed designs may still work. Ask a team member if a preview won’t load.</div>
@@ -286,6 +286,7 @@
         </div>
         <div class="search-row"><label class="search-box"><span>Find your style</span><input type="search" id="designSearch" placeholder="Try hearts, Yosemite, neon…" autocomplete="off" autocapitalize="none"></label><button class="ghost" type="button" id="clearSearch">Clear search</button></div>
         <div class="chips" id="chips" role="group" aria-label="Collections"></div>
+        <section id="clearIcons" class="clear-icons" aria-label="Clear + Icons" hidden></section>
       </div>
       <div class="grid" id="grid"></div><p id="noResults" class="empty-results" hidden>No designs match yet. Try a different word or collection.</p>
       <p class="count" id="count"></p>
@@ -369,7 +370,7 @@
   $('storeChoice').hidden=!!kioskStore;
   $('kioskLocation').hidden=!kioskStore&&!requestedKioskStore;$('kioskLocation').textContent=kioskStore?kioskStore+' · Pay with our team in store':'Choose your store when you build your setup.';
   $('kioskSlates').href='../slates.html?kiosk=1'+(kioskStore?'&store='+encodeURIComponent(kioskStore):'');
-  var state = { screen: 1, model: null, design: null, rim:null, colorway:'original', accessories:[], store:kioskStore, filter: 'all', query:'' };
+  var state = { screen: 1, model: null, design: null, rim:null, colorway:'original', accessories:[], store:kioskStore, filter: 'all', motif:'all', query:'' };
   var urls = {};           /* model id -> { file: objectURL } */
   var blankUrl = {};       /* model id -> phone only render */
   var queue = [], active = 0, MAX_JOBS = 4, gen = 0, io = null;
@@ -431,16 +432,17 @@
     Object.keys(urls).forEach(function (id) { if (id !== m.id) dropUrls(id); });
     data.models.forEach(function (x) { if (x.id !== m.id) KPI.releaseModel(x.id, ['260n']); });
     if(state.rim){dropUrls(m.id);revoke(blankUrl[m.id]);delete blankUrl[m.id];}
-    state.rim=null;state.model = m; state.design = null; state.filter = 'all';state.query='';$('designSearch').value='';
+    state.rim=null;state.model = m; state.design = null; state.filter = 'all';state.motif='all';state.query='';$('designSearch').value='';
     $('s2sub').textContent = 'Shown on your ' + m.name;
     buildChips();
     buildGrid();
     show(2);
   }
-  function collectionLabel(c){return c==='City Scenes'?'City After Dark':c==='Liquid Color'?'Liquid Prism':c;}
+  function collectionLabel(c){return c==='Clear'||c==='Clear Case'?'Clear + Icons':c==='City Scenes'?'City After Dark':c==='Liquid Color'?'Liquid Prism':c;}
   function designsNow() {
     var list = data.designsFor(state.model).filter(function(d){return KPSeason.visible(d);});
     if(state.filter!=='all')list=list.filter(function(d){return d._col.code===state.filter;});
+    if(state.filter==='CLR')list=list.filter(function(d){return KPClearIcons.matches(d,state.motif);});
     var words=state.query.toLowerCase().trim().split(/\s+/).filter(Boolean);
     return list.filter(function(d){var text=(cleanTitle(d.title)+' '+d._col.label+' '+collectionLabel(d._col.label)).toLowerCase();return words.every(function(w){return text.indexOf(w)!==-1;});});
   }
@@ -455,13 +457,15 @@
     $('chips').scrollLeft = 0;
   }
   function setFilter(code) {
-    state.filter = code;
+    state.filter = code;state.motif='all';
     Array.prototype.forEach.call($('chips').children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-col') === code)); });
     buildGrid();
     var top = $('s2').getBoundingClientRect().top + window.scrollY;
     if (window.scrollY > top) window.scrollTo(0, top);
   }
   function buildGrid() {
+    $('clearIcons').hidden=state.filter!=='CLR';
+    if(state.filter==='CLR')KPClearIcons.render($('clearIcons'),state.motif,data.designsFor(state.model).filter(function(d){return KPSeason.visible(d);}));
     gen++; queue.length = 0;
     var generation=gen,m = state.model, list = designsNow(), cache = urls[m.id] || (urls[m.id] = {});
     var html = '<button class="tile own" type="button" data-act="own"><span class="timg">' +
@@ -469,6 +473,8 @@
       '</span><span class="tname">Use your own photo</span></button>';
     html += '<button class="tile own" type="button" data-act="drawing"><span class="timg"><span aria-hidden="true" style="font-size:46px">✎</span></span><span class="tname">Your child’s drawing</span></button>';
     html += '<button class="tile own" type="button" data-act="sky"><span class="timg"><span aria-hidden="true" style="font-size:46px">✧</span></span><span class="tname">Your special night sky</span></button>';
+    // Collection shoppers see the selected prints first; personal tools remain in All designs.
+    if(state.filter==='CLR')html='';
     html += list.map(function (d) {
       var u = cache[d.file];
       return '<div class="tile" data-file="' + esc(d.file) + '"><button type="button" class="case-zoom-button timg" data-zoom-tile aria-label="Enlarge '+esc(cleanTitle(d.title))+'"><img alt=""' +
@@ -721,7 +727,7 @@
     previewSeq++;
     $('pv').removeAttribute('src');$('counterPreview').removeAttribute('src'); revoke(bigUrl); bigUrl = null;
     if($('studioAccessoryDialog').open)$('studioAccessoryDialog').close();$('kioskExtraSummary').textContent='';
-    state.rim=null;state.model = null; state.design = null;state.store=kioskStore;$('accessoryStore').value=kioskStore;accessoryPicker.setStore(kioskStore);accessoryPicker.reset();state.colorway='original'; state.filter = 'all';state.query='';$('designSearch').value='';clearTimeout(searchTimer);$('idleNotice').hidden=true;
+    state.rim=null;state.model = null; state.design = null;state.store=kioskStore;$('accessoryStore').value=kioskStore;accessoryPicker.setStore(kioskStore);accessoryPicker.reset();state.colorway='original'; state.filter = 'all';state.motif='all';state.query='';$('designSearch').value='';clearTimeout(searchTimer);$('idleNotice').hidden=true;
     gen++; queue.length = 0;
     $('codecard').classList.remove('on');
     $('setupOptions').hidden=false;syncSetupView(); $('showBtn').disabled=true;
@@ -774,6 +780,7 @@
     }
     if(t.hasAttribute('data-colorway'))return pickDesign(state.design.file,t.getAttribute('data-colorway'));
     if (t.hasAttribute('data-model')) return pickModel(t.getAttribute('data-model'));
+    if (t.hasAttribute('data-clear-motif')) {state.motif=KPClearIcons.normalize(t.dataset.clearMotif);buildGrid();$('clearIcons').querySelector('[data-clear-motif="'+state.motif+'"]').focus({preventScroll:true});return;}
     if (t.hasAttribute('data-col')) return setFilter(t.getAttribute('data-col'));
     if(t.hasAttribute('data-zoom-tile')){
       var tileFile=t.closest('.tile').dataset.file,design=findDesign(tileFile), model=state.model;

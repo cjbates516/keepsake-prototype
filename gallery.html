@@ -106,8 +106,8 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
 <link rel="stylesheet" href="assets/shop-refresh.css?v=frost-20261124">
 <script src="assets/homepage.js" defer></script>
 <script src="assets/shop-dialogs.js" defer></script>
-<link rel="stylesheet" href="assets/shop-menu.css?v=narrow-rail-20261124"><script src="assets/seasonal-visibility.js"></script><script src="assets/shop-menu.js?v=arrivals-20261125" defer></script><link rel="stylesheet" href="assets/case-zoom.css?v=rated-all-20261124">
-<script src="assets/phone-finishes.js?v=iphone16-20261124"></script><link rel="stylesheet" href="assets/phone-series.css?v=20261125"><script src="assets/phone-series.js?v=20261125"></script></head>
+<link rel="stylesheet" href="assets/shop-menu.css?v=narrow-rail-20261124"><script src="assets/seasonal-visibility.js"></script><script src="assets/shop-menu.js?v=clear-icons-20261130" defer></script><link rel="stylesheet" href="assets/case-zoom.css?v=rated-all-20261124">
+<script src="assets/phone-finishes.js?v=iphone16-20261124"></script><link rel="stylesheet" href="assets/phone-series.css?v=20261125"><script src="assets/phone-series.js?v=20261125"></script><link rel="stylesheet" href="assets/clear-icons.css?v=20261130"><script src="assets/clear-icons.js?v=20261130"></script></head>
 <body class="kp-storefront kp-library kp-shop">
 <a href="#main" style="position:absolute;left:-9999px;top:0;background:#2D2D3B;color:#fff;padding:10px 16px;z-index:999;border-radius:0 0 8px 0" onfocus="this.style.left=0" onblur="this.style.left='-9999px'">Skip to content</a>
 <div class="kp-page" style="min-height:100vh;display:flex;flex-direction:column;background:#FFFFFF">
@@ -135,6 +135,7 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
       <div id="kpCatStrip" class="kpCatStrip" role="navigation" aria-label="Shop by style"></div>
       <div id="deviceBar" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center"></div>
       <div id="wizardBar"></div>
+      <section id="clearIcons" class="clear-icons" aria-label="Clear + Icons" hidden></section>
       <input id="deskSearch" type="search" placeholder="Search designs — try &quot;dog&quot;, &quot;philly&quot;, &quot;hearts&quot;…" aria-label="Search designs" style="width:100%;max-width:440px;font-size:16px;padding:12px 16px;border:1px solid #E4E3E3;border-radius:12px;background:#FFFFFF;margin-bottom:16px">
       <div id="filters" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"></div>
       <div id="stateBar" style="display:none;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px"></div>
@@ -198,7 +199,7 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
     KP_FEATURED = KP_FEATURED.map(function(f){ return f.indexOf('halloween-')===0 ? (_hol.shift()||f) : f; });
   }
   var kpBrowseAll = new URLSearchParams(location.search).has('all');
-  function categoryLabel(c){return c==='City Scenes'?'City After Dark':c==='Liquid Color'?'Liquid Prism':c;}
+  function categoryLabel(c){return c==='Clear'?'Clear + Icons':c==='City Scenes'?'City After Dark':c==='Liquid Color'?'Liquid Prism':c;}
   var KP_TILE_CATS = ['City Scenes','City maps','Halloween','Florals','Abstract','Animal print','Zodiac','Hearts','Hometown'];
   function kpCatThumb(cat){
     var d=designs.filter(function(x){ return x.category===cat; })[0];
@@ -219,6 +220,7 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
       + '<button class="kpBrowseAllBtn" style="display:block;width:100%;max-width:420px;margin:24px auto 8px;background:#DC282E;color:#FFFFFF;border:0;padding:16px;border-radius:999px;font-size:14px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;cursor:pointer">Browse all '+total+' designs</button></div>';
   }
   var entryParams = new URLSearchParams(location.search);
+  var clearMotif=KPClearIcons.normalize(entryParams.get('motif'));
   var previewMode='phone';
   window.__kpLimit=Math.min(1008,Math.max(48,Number(entryParams.get('n'))||48));
   device = findDevice(entryParams.get('device'));
@@ -226,6 +228,7 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
   var unknownDevice = !!entryParams.get('device') && !device;
   /* Shop-by-style strip under the title; seasonal slot is month-driven */
   var KP_STRIP_BASE = [
+    ['Clear','clear-scattered-daisies-transparent.png'],
     ['Ocean Photography','ocean-photo-turtle-glide.jpg'],
     ['Rain After Dark','rain-photo-golden-rain.jpg'],
     ['Space Photography','kp-space-bubble.jpg'],
@@ -513,7 +516,8 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
       try{ tc.filter='none'; }catch(_){}
       /* as in the editor, shading must not paint a pale film where a transparent design shows the Rated panel */
       var artAlpha=null;
-      if(dev.ratedOnly){ artAlpha=document.createElement('canvas'); artAlpha.width=CW; artAlpha.height=CH; artAlpha.getContext('2d').drawImage(t,0,0); }
+      /* Shading must never paint over the transparent spaces between icons. */
+      artAlpha=document.createElement('canvas'); artAlpha.width=CW; artAlpha.height=CH; artAlpha.getContext('2d').drawImage(t,0,0);
       tc.globalAlpha = .22; tc.globalCompositeOperation = 'multiply';
       tc.drawImage(shadeOf(layer.src || device + '|' + cv.dataset.color, layer), 0, 0, CW, CH);
       tc.globalAlpha = 1; tc.globalCompositeOperation = 'destination-in';
@@ -697,13 +701,13 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
       '<label class="library-style"><span>Style</span><select id="wizCat" aria-label="Design style">'+opts+'</select></label>'+
       '<input id="wizSearch" type="search" placeholder="Search prints, places, moods…" value="'+searchQ.replace(/"/g,'&quot;')+'" aria-label="Search designs"></div>';
     el.querySelectorAll('.kpTopStyle').forEach(function(b){ b.addEventListener('click',function(){
-      filter=this.dataset.c; searchQ='';
+      filter=this.dataset.c; clearMotif='all'; searchQ='';
       renderWizard(); renderFilters(); renderStates(); renderGrid();
     }); });
     document.getElementById('wizDevBtn').addEventListener('click',function(){kpOpenDrawer();});
     var sel=document.getElementById('wizCat');
     sel.addEventListener('change',function(){
-      filter=this.value; searchQ='';
+      filter=this.value; clearMotif='all'; searchQ='';
       var si2=document.getElementById('wizSearch'); if(si2) si2.value=''; $('deskSearch').value='';
       renderFilters(); renderStates(); renderGrid();
     });
@@ -722,6 +726,7 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
     var url = new URL(location.href);
     var filters = {
       device: device && slugify(device), cat: filter === 'All' ? null : filter,
+      motif: filter==='Clear' && clearMotif!=='all' ? clearMotif : null,
       q: searchQ, color: colorSel, state: filter === 'City maps' && stateSel,
       all: kpBrowseAll && '1', n:window.__kpLimit>48?window.__kpLimit:null, view:device&&previewMode==='phone'?'phone':null
     };
@@ -842,13 +847,22 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
     document.querySelectorAll('.kpCard').forEach(updateCaseLinks);refreshVisible();
   }
   $('galleryCaseView').addEventListener('click',function(e){var b=e.target.closest('[data-view]');if(b)setCaseView(b.dataset.view);});
+  $('clearIcons').addEventListener('click',function(e){
+    var button=e.target.closest('[data-clear-motif]');if(!button)return;
+    clearMotif=KPClearIcons.normalize(button.dataset.clearMotif);renderGrid();
+    $('clearIcons').querySelector('[data-clear-motif="'+clearMotif+'"]').focus({preventScroll:true});
+  });
   function renderGrid(){
+    if(filter!=='Clear')clearMotif='all';
+    $('clearIcons').hidden=filter!=='Clear';
+    if(filter==='Clear')KPClearIcons.render($('clearIcons'),clearMotif,designs);
     syncCaseView();
     if(io)io.disconnect();
     saveBrowseFilters();
     kpChipsSync();
     var items = designs.filter(function(d){
       if (filter !== 'All' && d.category !== filter) return false;
+      if (filter==='Clear' && !KPClearIcons.matches(d,clearMotif)) return false;
       if (filter === 'City maps' && stateSel && d.state !== stateSel) return false;
       if (colorSel && (d.color||[]).indexOf(colorSel) === -1) return false;
       if (searchQ){
@@ -868,7 +882,7 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
       : (items.length + ' design' + (items.length===1?'':'s') + (device ? ' · ' + device : ''));
     const zodiac = filter === 'Zodiac';
     const feature = $('galleryFeature');
-    feature.hidden = filter === 'All';
+    feature.hidden = filter === 'All' || filter === 'Clear';
     feature.textContent = zodiac ? 'Pair your signs on a custom star map →' : 'Explore the latest collections →';
     feature.href = zodiac ? 'customizer.html?studio=sky' + (device ? '&model=' + encodeURIComponent(slugify(device)) : '') + '#personalStudio' : 'new-prints.html';
     if (filter === 'Ocean Photography' || filter === 'Rain After Dark') {
@@ -882,7 +896,7 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
     $('shopPrice').textContent = priceLine();
     $('deviceNote').hidden = !unknownDevice || !!device;
     if (unknownDevice) $('deviceNote').textContent = 'We do not have a case for that phone yet. Choose another phone, or ask a team member.';
-    $('shopTitle').textContent = filter === 'All' ? 'Find your next favorite.' : filter === 'City Scenes' ? 'City After Dark' : filter;
+    $('shopTitle').textContent = filter === 'All' ? 'Find your next favorite.' : categoryLabel(filter);
     if (filter === 'Earth From Orbit' || filter === 'Botanical Blueprints') {
       $('shopTitle').textContent = filter;
       feature.textContent = 'Meet the photographs →';
@@ -990,9 +1004,9 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
     if (pagedD) grid.insertAdjacentHTML('beforeend',
       '<button class="kpLoadMore" style="grid-column:1/-1;display:block;width:100%;max-width:420px;margin:18px auto;background:#DC282E;color:#FFF;border:0;padding:16px;border-radius:999px;font-size:14px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;cursor:pointer">Load more — ' + (kpTotalD - items.length) + ' left</button>');
   }
-  window.KPBrowseStyle=function(cat){
+  window.KPBrowseStyle=function(cat,motif){
     if(cat!=='All'&&!designs.some(function(d){return !d.hidden&&d.category===cat;}))return;
-    filter=cat;searchQ='';$('deskSearch').value='';renderWizard();renderFilters();renderStates();renderGrid();
+    filter=cat;clearMotif=KPClearIcons.normalize(motif);searchQ='';$('deskSearch').value='';renderWizard();renderFilters();renderStates();renderGrid();
     var title=$('shopTitle');title.tabIndex=-1;title.scrollIntoView({block:'start',behavior:'instant'});title.focus({preventScroll:true});
   };
   function kpChipsSync(){
@@ -1021,7 +1035,7 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
       return;
     }
     var t = e.target.closest ? e.target.closest('.kpCatTile') : null;
-    if (t){ filter = t.dataset.cat; kpBrowseAll = true; searchQ=''; $('deskSearch').value=''; renderWizard(); renderFilters(); renderStates(); renderGrid(); window.scrollTo({top:0,behavior:'smooth'}); return; }
+    if (t){ filter = t.dataset.cat; clearMotif='all'; kpBrowseAll = true; searchQ=''; $('deskSearch').value=''; renderWizard(); renderFilters(); renderStates(); renderGrid(); window.scrollTo({top:0,behavior:'smooth'}); return; }
     if (e.target.closest && e.target.closest('.kpBrowseAllBtn')){ kpBrowseAll = true; renderGrid(); return; }
     if (e.target.closest('.kpLoadMore')) {
       var selector = device ? '#grid .kpCard .case-zoom-button' : '#grid a[data-pick-model]';
@@ -1037,7 +1051,7 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
     var flatLink=e.target.closest('#grid a[data-pick-model]');
     if(flatLink&&!device&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();pendingDesign=flatLink.dataset.pickModel;kpOpenDrawer();return;}
     var f = e.target.closest('.galF');
-    if (f){ filter = f.dataset.f; renderFilters(); renderStates(); renderGrid(); window.scrollTo({top:0,behavior:'smooth'}); }
+    if (f){ filter = f.dataset.f; clearMotif='all'; renderFilters(); renderStates(); renderGrid(); window.scrollTo({top:0,behavior:'smooth'}); }
     var ca = e.target.closest('.wizClearAll');
     if (ca){
       filter='All'; colorSel=null; stateSel=null; searchQ=''; kpBrowseAll=true; $('deskSearch').value='';
