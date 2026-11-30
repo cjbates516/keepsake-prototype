@@ -25,7 +25,9 @@
   function isArtworkOnly(src, id) {
     const p = profile(src);
     if (!p) return false;
-    return (p.method === 'yosemite' && id === artworkOnly.id) ||
+    return (p.method === 'assets' && p.transparentVariants === true &&
+        (id === 'original' || /^c[1-5]$/.test(id) && Number(id.slice(1)) <= variantCount(p))) ||
+      (p.method === 'yosemite' && id === artworkOnly.id) ||
       (p.clearVariant && id === p.clearVariant) ||
       (id === 'original' && !!p.background?.transparent);
   }
@@ -161,6 +163,13 @@
   function source(src,id){
     if(profile(src)&&id&&id!=='original'&&!choicesFor(src).some(function(c){return c.id===id;}))throw new Error('Selected colorway is unavailable');
     if(!src||!choicesFor(src).some(function(c){return c.id===id;})||!profile(src)||(id==='original'&&profile(src).method!=='yosemite'&&profile(src).caseLayout!=='centered-poster')){clear();return src;}
+    // Authored transparent palettes share their master's geometry and resolution.
+    // Keep those pixels intact for print output instead of resampling to a preview canvas.
+    var p=profile(src);
+    if(p&&p.method==='assets'&&p.transparentVariants&&/^c[1-5]$/.test(id)){
+      var authored=src.__kpVariantImages&&src.__kpVariantImages[Number(id.slice(1))-1];
+      if(authored)return authored;
+    }
     var w=src.naturalWidth||src.width,h=src.naturalHeight||src.height;if(!w||!h||src.complete===false)return src;
     var size=w+'x'+h;
     if(cacheSource!==src||cacheId!==id||cacheSize!==size){clear();cacheCanvas=make(src,id);cacheSource=src;cacheId=id;cacheSize=size;}

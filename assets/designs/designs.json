@@ -1,5 +1,125 @@
 [
 {
+"file": "kp-clear-petal-flowers.png",
+"title": "Petal Parade",
+"category": "Clear",
+"collection": "Clear Blooms & Hearts",
+"clearMotif": "flowers",
+"color": [
+"Pink",
+"Blue",
+"Purple",
+"Green",
+"Yellow"
+],
+"hash": "a65863a97e27",
+"kind": "Original vector illustration",
+"credit": "Keepsake · original vector artwork",
+"license": "Original artwork",
+"active": true,
+"added": "2026-11-30"
+},
+{
+"file": "kp-clear-wildflower-waltz.png",
+"title": "Wildflower Waltz",
+"category": "Clear",
+"collection": "Clear Blooms & Hearts",
+"clearMotif": "flowers",
+"color": [
+"Pink",
+"Blue",
+"Purple",
+"Green",
+"Yellow"
+],
+"hash": "1a6ef6a3ae55",
+"kind": "Original vector illustration",
+"credit": "Keepsake · original vector artwork",
+"license": "Original artwork",
+"active": true,
+"added": "2026-11-30"
+},
+{
+"file": "kp-clear-butterfly-drift.png",
+"title": "Butterfly Drift",
+"category": "Clear",
+"collection": "Clear Blooms & Hearts",
+"clearMotif": "botanicals",
+"color": [
+"Pink",
+"Blue",
+"Purple",
+"Green",
+"Yellow"
+],
+"hash": "07ad8f060d8f",
+"kind": "Original vector illustration",
+"credit": "Keepsake · original vector artwork",
+"license": "Original artwork",
+"active": true,
+"added": "2026-11-30"
+},
+{
+"file": "kp-clear-butterfly-meadow.png",
+"title": "Meadow Wings",
+"category": "Clear",
+"collection": "Clear Blooms & Hearts",
+"clearMotif": "botanicals",
+"color": [
+"Pink",
+"Blue",
+"Purple",
+"Green",
+"Yellow"
+],
+"hash": "89f511393b13",
+"kind": "Original vector illustration",
+"credit": "Keepsake · original vector artwork",
+"license": "Original artwork",
+"active": true,
+"added": "2026-11-30"
+},
+{
+"file": "kp-clear-hearts-confetti.png",
+"title": "Heart Confetti",
+"category": "Clear",
+"collection": "Clear Blooms & Hearts",
+"clearMotif": "hearts",
+"color": [
+"Pink",
+"Blue",
+"Purple",
+"Green",
+"Yellow"
+],
+"hash": "d6f1cb9af015",
+"kind": "Original vector illustration",
+"credit": "Keepsake · original vector artwork",
+"license": "Original artwork",
+"active": true,
+"added": "2026-11-30"
+},
+{
+"file": "kp-clear-hearts-sketch.png",
+"title": "Sweetheart Sketch",
+"category": "Clear",
+"collection": "Clear Blooms & Hearts",
+"clearMotif": "hearts",
+"color": [
+"Pink",
+"Blue",
+"Purple",
+"Green",
+"Yellow"
+],
+"hash": "6ddfbd30a380",
+"kind": "Original vector illustration",
+"credit": "Keepsake · original vector artwork",
+"license": "Original artwork",
+"active": true,
+"added": "2026-11-30"
+},
+{
 "file": "kp-ocean-confetti.png",
 "title": "Ocean Confetti",
 "category": "Paint Party",

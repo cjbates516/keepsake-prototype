@@ -101,13 +101,13 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
 <link rel="stylesheet" href="assets/storefront.css">
 <script src="assets/case-shell.js?v=clear-mounted-2"></script>
 <script src="assets/print-layouts.js?v=rated-all-20261124"></script><script src="assets/rated-phones.js?v=drop-20261128"></script><script src="assets/rated-camera-geometry.js?v=rated-all-20261124"></script><script src="assets/frost-cases.js?v=rated-all-20261124"></script>
-<script src="assets/colorway-catalog.js?v=confetti-20261127"></script>
-<script src="assets/design-colorways.js?v=confetti-20261127"></script>
+<script src="assets/colorway-catalog.js?v=clear-blooms-20261130"></script>
+<script src="assets/design-colorways.js?v=clear-blooms-20261130"></script>
 <link rel="stylesheet" href="assets/shop-refresh.css?v=frost-20261124">
 <script src="assets/homepage.js" defer></script>
 <script src="assets/shop-dialogs.js" defer></script>
 <link rel="stylesheet" href="assets/shop-menu.css?v=narrow-rail-20261124"><script src="assets/seasonal-visibility.js"></script><script src="assets/shop-menu.js?v=clear-icons-20261130" defer></script><link rel="stylesheet" href="assets/case-zoom.css?v=rated-all-20261124">
-<script src="assets/phone-finishes.js?v=iphone16-20261124"></script><link rel="stylesheet" href="assets/phone-series.css?v=20261125"><script src="assets/phone-series.js?v=20261125"></script><link rel="stylesheet" href="assets/clear-icons.css?v=20261130"><script src="assets/clear-icons.js?v=20261130"></script></head>
+<script src="assets/phone-finishes.js?v=iphone16-20261124"></script><link rel="stylesheet" href="assets/phone-series.css?v=20261125"><script src="assets/phone-series.js?v=20261125"></script><link rel="stylesheet" href="assets/clear-icons.css?v=20261130"><script src="assets/clear-icons.js?v=blooms-20261130"></script></head>
 <body class="kp-storefront kp-library kp-shop">
 <a href="#main" style="position:absolute;left:-9999px;top:0;background:#2D2D3B;color:#fff;padding:10px 16px;z-index:999;border-radius:0 0 8px 0" onfocus="this.style.left=0" onblur="this.style.left='-9999px'">Skip to content</a>
 <div class="kp-page" style="min-height:100vh;display:flex;flex-direction:column;background:#FFFFFF">
@@ -361,11 +361,11 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
   function colorwayPicker(file){
     var options=KPDesignColorways.choicesFor({__kpDesignFile:file});
     if(options.length<2)return '';
-    var label=(KPDesignColorways.profile({__kpDesignFile:file})||{}).label||'Background';
+    var profile=KPDesignColorways.profile({__kpDesignFile:file})||{},label=profile.label||'Background';
     var select=document.createElement('select');
     select.className='artwork-picker';
     options.forEach(function(o){var item=new Option(o.name,o.id);if(o.id===(artworkPicks[file]||'original'))item.defaultSelected=true;select.add(item);});
-    return '<div class="artwork-options'+(label==='Color variation'?' color-variations':'')+'"><strong>'+escapeHtml(label)+'</strong><div class="artwork-thumbs" role="group" aria-label="'+escapeHtml(label)+' options">'+options.map(function(o){return '<button type="button" class="artwork-thumb" data-look="'+escapeHtml(o.id)+'" aria-label="'+escapeHtml(o.name)+' variation" aria-pressed="'+(o.id===(artworkPicks[file]||'original'))+'"><img alt="" width="64" height="84"><span>'+escapeHtml(o.name)+'</span></button>';}).join('')+'</div><label hidden>Background'+select.outerHTML+'</label></div><small class="artwork-error" role="status"></small>';
+    return '<div class="artwork-options'+(label==='Color variation'?' color-variations':'')+'"><strong>'+escapeHtml(label)+'</strong>'+(profile.transparentVariants?'<small style="display:block;margin:4px 0 8px">Every color keeps the background clear.</small>':'')+'<div class="artwork-thumbs" role="group" aria-label="'+escapeHtml(label)+' options">'+options.map(function(o){return '<button type="button" class="artwork-thumb" data-look="'+escapeHtml(o.id)+'" aria-label="'+escapeHtml(o.name)+' variation" aria-pressed="'+(o.id===(artworkPicks[file]||'original'))+'"><img alt="" width="64" height="84"><span>'+escapeHtml(o.name)+'</span></button>';}).join('')+'</div><label hidden>Background'+select.outerHTML+'</label></div><small class="artwork-error" role="status"></small>';
   }
   function syncArtworkThumbs(card){card.querySelectorAll('.artwork-thumb').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.look===(artworkPicks[card.dataset.file]||'original')));});}
   var artworkThumbRequest=0;
