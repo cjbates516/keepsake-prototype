@@ -181,7 +181,7 @@
     return s.replace(/^[,\s]+/, '') || String(t || '').replace(/[-\u2010-\u2015\u2212]+/g, ' ').trim();
   };
   KPI.formatPrice = function (p) { return '$' + Number(p).toFixed(2); };
-  KPI.thumbUrl = function (d) { return ROOT + 'assets/designs/thumbs/' + encodeURIComponent(d.file) + '?v=' + (d.hash || '1'); };
+  KPI.thumbUrl = function (d) { return ROOT + 'assets/designs/thumbs/' + encodeURIComponent(d.file) + '?v=' + (d.thumbnail_version || d.hash || '1'); };
   KPI.fullUrl = function (d) { return ROOT + 'assets/designs/' + encodeURIComponent(d.file) + '?v=' + (d.hash || '1'); };
   KPI.customizerUrl = function (model, d, colorway, glass, charger, accessories, store, rim, finish) {
     return ROOT + 'customizer.html?staff=1&design=' + encodeURIComponent(d.file) + '&model=' + encodeURIComponent(model.name.replace(/ /g, '-'))+(colorway&&colorway!=='original'?'&colorway='+encodeURIComponent(colorway):'')+(glass?'&glass=1':'')+(charger?'&charger=1':'')+(accessories&&accessories.length?'&extras='+encodeURIComponent(accessories.join(',')):'')+(store?'&store='+encodeURIComponent(store):'')+(rim?'&case=rated&rim='+encodeURIComponent(rim):'')+(finish?'&finish='+encodeURIComponent(finish):'');

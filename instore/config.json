@@ -6,6 +6,11 @@
  "assets_version": "frost-20261124",
  "collections": [
   {
+   "category": "Clear",
+   "label": "Clear + Icons",
+   "code": "CLR"
+  },
+  {
    "category": "Ocean Photography",
    "label": "Ocean Photography",
    "code": "OCN"
@@ -104,11 +109,6 @@
    "category": "Zodiac",
    "label": "Zodiac",
    "code": "ZOD"
-  },
-  {
-   "category": "Clear",
-   "label": "Clear Case",
-   "code": "CLR"
   },
   {
    "category": "City maps",

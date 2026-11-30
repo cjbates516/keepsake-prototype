@@ -148,3 +148,21 @@ Run `node tools/tests/homepage.cjs` with the local server on port 8766, or set `
 The homepage now includes a GET-only phone finder and visual collection cards. `tools/tests/shop_refresh.cjs` checks search/empty recovery, keyboard finish controls, phone selector dialogs, colorways/name editing, counter-review behavior and the homepage handoff in Chromium/WebKit at 320/390/820/1440 px. Run the existing staff workspace suite separately for print exports and customer cleanup.
 
 Personal photo uploads: screening uses local `assets/photo-screening-worker.js` so model initialization and classification do not block the editor. Pixels stay on the device. Stale results cannot affect a replacement photo; purge terminates the worker. A single-photo upload opens Adjust. Tests: `tools/tests/upload_worker.cjs` and `tools/tests/steady_workspace.cjs`.
+
+## Clear + Icons (November 30, 2026)
+
+`gallery.html?cat=Clear` exposes the transparent collection with Flowers, Botanicals & butterflies,
+Hearts and Playful icons. Add `&motif=flowers`, `botanicals`, `hearts` or `playful` for a direct link.
+The shared shop menu links to these groups. The store kiosk places Clear + Icons immediately after
+All designs and uses the same groups. Selected phones and editor return links retain the gallery filter.
+
+`assets/clear-icons.js` owns presentation groups; `clear-icons.css` supplies wrapping touch controls.
+Keep the manifest category `Clear`, collection code `CLR`, filenames, and existing counter indices stable.
+New transparent designs need real PNG alpha and should be checked against this module's filename rules.
+All 28 currently visible designs were verified to have transparent gaps. Gallery shading preserves their
+alpha so these gaps show the underlying phone. Existing solid background variations remain available.
+
+Checks: `node tools/tests/clear_icons.cjs`, `clear_icons_alpha.cjs`, and `clear_icons_offline.cjs`
+(in the same tools/tests directory; set `KP_BASE` to your local preview). They cover Chromium and WebKit,
+phone/iPad filters, phone and rim retention, counter codes, transparent preview pixels and cached kiosk filters.
+Service worker v46 caches both new collection files. QR uploads remain on hold; no checkout is introduced.
