@@ -12,9 +12,16 @@ window.KP_CONFIG = {
   /* Second case option: the Rated Case (drop rated, white printable back panel, frosted rim, built in MagSafe magnets),
      offered on the phones that have a Rated kit in customizer.html. Glass stays bundledGlass with either case. */
   RATED_PRICE: 49.99,
-  /* false until a test print on a real Rated blank is approved: the staff print download refuses Rated Case designs.
-     Customers can still choose, preview and review the Rated Case at the counter. */
-  RATED_PRINT_READY: false,
+  /* Corey confirmed the frost blanks work and approved the iPhone 18 Pro download on December 1, 2026.
+     Production approval is separate from a template's measurement provenance. Other unmeasured kits stay gated. */
+  RATED_PRINT_READY: true,
+  RATED_PRINT_APPROVALS: {
+    'iPhone 18 Pro': {
+      basis: 'owner-confirmed', approvedBy: 'Corey', approvedOn: '2026-12-01',
+      mask: 'view-rated-iph17pro.png', pxW: 846, pxH: 1779,
+      rims: ['Smoke Frost', 'Clear Frost']
+    }
+  },
   /* Optional: Cloudflare worker URL for AI designs (tools/kp-ai-worker.js). Empty = AI idea box hidden. */
   AI_ENDPOINT: ''
 };

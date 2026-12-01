@@ -2,6 +2,16 @@
 
 November 12, 2026. This batch fixes software rendering defects. It does not certify a physical blank, camera opening, jig, ink preset or printer alignment.
 
+## Current export resolution: December 1, 2026
+
+Phone and slate print downloads now render directly from their source artwork and text at **600 DPI**. Phone template geometry stays in its established 300-DPI reference coordinates; only the export transform, output mask sampling and edge allowance scale by two. There is no enlargement of a completed preview. The existing 18-pixel reference bleed becomes 36 output pixels, preserving 1.524 mm. iPhone 18 Pro frost output is 1764 × 3630 pixels, still 74.68 × 153.67 mm.
+
+The PNG encoder reads the renderer's resolution; unchanged legacy callers default to 300 DPI so their physical size cannot silently halve. Staff print details show output pixels and millimetres independently of the source image's effective PPI. Higher output resolution does not create missing photographic detail. Confetti Party's original remains 1024 × 1536 pixels, about 381 source PPI at the default iPhone 18 Pro frost crop.
+
+Corey approved iPhone 18 Pro frost downloads for both rims on December 1. This is recorded as owner approval, not as newly measured geometry. Other models retain their existing approval requirements. QR uploads remain held and checkout stays in store.
+
+The November 12 notes below document the original 300-DPI renderer and its geometry baseline.
+
 ## Rendering changes
 
 - Source mask geometry is compiled from native 2500 × 3000 alpha at threshold 128 into exact row spans. Browser PNG decoder rounding no longer changes customizer/export mask pixels. Gallery/kiosk thumbnails still rasterize the display PNG; their crop/proportions use the same generated metadata. Source hashes are recorded in `assets/mask-geometry.js`.

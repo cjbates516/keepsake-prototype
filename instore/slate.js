@@ -1,6 +1,7 @@
 (function () {
   'use strict';
   const el = id => document.getElementById(id);
+  const PRINT_DPI = 600;
   const product = el('product'), file = el('file'), preview = el('preview'), save = el('save');
   if(new URLSearchParams(location.search).get('kiosk')==='1'){
     el('job').disabled=true;product.disabled=true;file.disabled=true;
@@ -69,7 +70,7 @@
     const width = el('width').valueAsNumber, height = el('height').valueAsNumber;
     if (!item || !el('width').validity.valid || !el('height').validity.valid ||
         !(width > 0 && height > 0) || (landscape ? width <= height : height <= width)) return null;
-    return {width: Math.round(width * 300), height: Math.round(height * 300)};
+    return {width: Math.round(width * PRINT_DPI), height: Math.round(height * PRINT_DPI)};
   }
   function paint(canvas, size, scale) {
     canvas.width = Math.max(1, Math.round(size.width * scale));
@@ -94,10 +95,11 @@
     save.disabled = busy || !ready || !el('approved').checked;
     if (!photo) return;
     if (!size) { message('Enter the verified print area in inches, in the selected orientation.'); return; }
-    const dpi = 300 * Math.min(photo.naturalWidth / size.width, photo.naturalHeight / size.height) * 100 / el('zoom').value;
+    // Source detail is independent of the output PNG's sampling density.
+    const sourcePpi = PRINT_DPI * Math.min(photo.naturalWidth / size.width, photo.naturalHeight / size.height) * 100 / el('zoom').value;
     const landscape = el('orientation').value==='landscape', item=selected();
-    const exceedsNominal=size.width>Math.round(300*(landscape?item.height:item.width)) || size.height>Math.round(300*(landscape?item.width:item.height));
-    message((exceedsNominal?'The entered area exceeds the listed blank size. Double-check the template. ':'')+size.width+' × '+size.height+' px at 300 DPI.'+(dpi<150?' This crop has limited detail. Review sharpness or choose a larger original.':''));
+    const exceedsNominal=size.width>Math.round(PRINT_DPI*(landscape?item.height:item.width)) || size.height>Math.round(PRINT_DPI*(landscape?item.width:item.height));
+    message((exceedsNominal?'The entered area exceeds the listed blank size. Double-check the template. ':'')+size.width+' × '+size.height+' px at '+PRINT_DPI+' DPI. Source photo: '+Math.round(sourcePpi)+' PPI at this crop.'+(sourcePpi<150?' This crop has limited detail. Review sharpness or choose a larger original.':''));
   }
   product.addEventListener('change', selectSlate);
   product.value = (KPSlates.byCode(requested) || {}).code || '';
@@ -138,12 +140,13 @@
     const output = document.createElement('canvas');
     try {
       paint(output,size,1);
-      const blob = await KPPrintPng.encode(output);
+      output.__kpPrintDpi = PRINT_DPI;
+      const blob = await KPPrintPng.encode(output,PRINT_DPI);
       if (version !== revision) { if(photo)message('The crop or selection changed. Review it and download again.');return; }
       const link = document.createElement('a'), url = URL.createObjectURL(blob);
-      link.href=url;link.download=product.value+'-'+Date.now()+'.png';
+      link.href=url;link.target='_self';link.download=product.value+'-'+size.width+'x'+size.height+'-'+PRINT_DPI+'dpi-'+Date.now()+'.png';
       document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-      message('PNG prepared at '+size.width+' × '+size.height+' px. Verify its size in the print software.');
+      message('PNG prepared at '+size.width+' × '+size.height+' px at '+PRINT_DPI+' DPI. Import at '+el('width').value+' × '+el('height').value+' inches in the print software.');
     } catch (_) { if (version===revision) message('Could not prepare the PNG. Review the photo and try again.'); }
     finally {output.width=output.height=1;busy=false;save.disabled=!photo||!dimensions()||!el('approved').checked;}
   });

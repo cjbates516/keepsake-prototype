@@ -21,10 +21,16 @@ After a site update, open or reload the kiosk while online and allow its offline
 3. Add glass and an optional charger or other accessory. The bottom bar keeps the current total and **Review my setup** button visible. Review shows the case, glass, accessories and store together. Use **Edit this setup** to change the selection. The code includes the selected background, extras and store; choosing a charger-help request does not add an unknown charger price. A displayed code remains for five minutes without interaction. Ordinary browsing resets after 75 seconds. A reminder appears during the final 15 seconds.
 4. On the print computer, enter the code at **Find a pick code**. Check the phone, title, background, glass, accessory SKUs and store with the customer. If no code is available, select the phone and search by design name.
 5. Open **Prepare print**. Add a name if requested. Confirm spelling, crop, camera opening and the physical blank before downloading.
-6. Choose **Download print PNG**. The file is transparent and has 300 DPI metadata. The workspace shows its exact pixel and millimetre dimensions, including the existing 18-pixel mask bleed (about 1.5 mm). Physical edge coverage still needs a blank check. The filename identifies the phone, artwork and colorway.
+6. Choose **Download print PNG**. The file is transparent and has 600 DPI metadata. The workspace shows its exact pixel and millimetre dimensions, including the 36-pixel mask bleed at 600 DPI (about 1.5 mm). Physical edge coverage still needs a blank check. The filename identifies the phone, artwork and colorway.
 7. Import the PNG into xTool Studio. Confirm both dimensions against the workspace, even if the software reads the resolution automatically. Choose **Keep size** if xTool asks to scale the image to fit. Do not use fit-to-page or add a background. Use the matching blank, jig and the store’s validated print preset.
 8. Preview with the customer before committing ink. Inspect alignment, camera opening, banding and cure quality under counter light. Ring the sale at the counter. Downloading does not submit a paid order or send the file to the printer.
 9. Choose **Next customer** when finished. It clears the workspace photo and name before returning to the counter page.
+
+## Approved iPhone 18 Pro frost downloads
+
+Corey confirmed the frost blanks work and approved iPhone 18 Pro downloads on December 1, 2026. Both **Smoke Frost** and **Clear Frost** can download from **Prepare print**. The owner approval is recorded separately from template measurements, and it matches the selected phone, rim, panel mask and output size. Other frost models still need their own approval or measured template.
+
+The iPhone 18 Pro continues to use the established shared 17/18 Pro template. The download is a **1764 × 3630 pixel transparent PNG at 600 DPI**, including the existing edge allowance (74.68 × 153.67 mm canvas). It contains artwork clipped to the frost print panel, with no phone photo or camera hardware baked in. Both rim choices use the same print panel. Download saves the PNG on the print computer; the gallery and Drive product previews are not production files.
 
 ## Customer photo or name only
 

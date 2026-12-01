@@ -2,8 +2,9 @@
    No phone geometry is invented here: every mask uses the existing kit. */
 (function(root){
   'use strict';
-  function metrics(tpl,fit){
-    var w=tpl.pxW||Math.round(tpl.w*300/72),h=tpl.pxH||Math.round(tpl.h*300/72);
+  function metrics(tpl,fit,dpi){
+    var scale=(dpi||300)/300;
+    var w=Math.round((tpl.pxW||Math.round(tpl.w*300/72))*scale),h=Math.round((tpl.pxH||Math.round(tpl.h*300/72))*scale);
     var x=w/tpl.w/fit.sx,y=h/tpl.h/fit.sy;
     return {w:w,h:h,x:x,y:y,rx:y/x};
   }

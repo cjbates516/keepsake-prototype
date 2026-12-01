@@ -54,8 +54,8 @@
     return src.__kpVariantPromise;
   }
   function valid(id){return id===artworkOnly.id||id==='original'||/^c[1-5]$/.test(id)||choices.some(function(c){return c.id===id;});}
-  function paletteCanvas(src,look,maxEdge,pf){
-    var iw=src.naturalWidth||src.width,ih=src.naturalHeight||src.height,k=Math.min(1,(maxEdge||2048)/Math.max(iw,ih));
+  function paletteCanvas(src,look,maxEdge,pf,printResolution){
+    var iw=src.naturalWidth||src.width,ih=src.naturalHeight||src.height,scale=(maxEdge||2048)/Math.max(iw,ih),k=printResolution?scale:Math.min(1,scale);
     var cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(iw*k));cv.height=Math.max(1,Math.round(ih*k));var cx=cv.getContext('2d');
     if (pf.background && pf.background.transparent) {
       cx.fillStyle=look.bg;cx.fillRect(0,0,cv.width,cv.height);
@@ -117,7 +117,7 @@
     ctx.drawImage(art, x, y, printWidth, printHeight);
     return canvas;
   }
-  function make(src,id,maxEdge){
+  function make(src,id,maxEdge,printResolution){
     var iw=src.naturalWidth||src.width,ih=src.naturalHeight||src.height;
     if(!iw||!ih||src.complete===false)throw new Error('Artwork is still loading');
     var pf=profile(src),available=choicesFor(src),look=available.find(function(c){return c.id===id;})||choices[0];
@@ -130,7 +130,7 @@
       cv.width=Math.round(variant.naturalWidth*scale);cv.height=Math.round(variant.naturalHeight*scale);cv.getContext('2d').drawImage(variant,0,0,cv.width,cv.height);return cv;
     }
     if(pf&&pf.method!=='yosemite'&&look.id!=='original'){
-      return paletteCanvas(src,look,maxEdge,pf);
+      return paletteCanvas(src,look,maxEdge,pf,printResolution);
     }
     var isVariant=pf&&pf.method==='yosemite'&&choicesFor(src).some(function(c){return c.id===id;}),cv=document.createElement('canvas');
     var edge=maxEdge||2000;
@@ -188,19 +188,25 @@
     if(composed)composed.width=composed.height=0;
     return cv;
   }
-  function source(src,id){
+  function source(src,id,maxEdge){
+    // A requested edge is the print composition size. Preview callers keep their
+    // existing limits; raster originals and authored variants retain source pixels.
+    if(maxEdge!=null){
+      if(!Number.isFinite(maxEdge)||maxEdge<1)throw new Error('Invalid print composition size');
+      maxEdge=Math.ceil(maxEdge);
+    }
     if(profile(src)&&id&&id!=='original'&&!choicesFor(src).some(function(c){return c.id===id;}))throw new Error('Selected colorway is unavailable');
     if(!src||!choicesFor(src).some(function(c){return c.id===id;})||!profile(src)||(id==='original'&&profile(src).method!=='yosemite'&&profile(src).caseLayout!=='centered-poster')){clear();return src;}
-    // Authored transparent palettes share their master's geometry and resolution.
-    // Keep those pixels intact for print output instead of resampling to a preview canvas.
+    // Print authored artwork directly, without an intermediate preview resample.
+    // Transparent palettes also retain that behavior in the preview.
     var p=profile(src);
-    if(p&&p.method==='assets'&&p.transparentVariants&&/^c[1-5]$/.test(id)){
+    if(p&&p.method==='assets'&&(p.transparentVariants||maxEdge)&&/^c[1-5]$/.test(id)){
       var authored=src.__kpVariantImages&&src.__kpVariantImages[Number(id.slice(1))-1];
       if(authored)return authored;
     }
     var w=src.naturalWidth||src.width,h=src.naturalHeight||src.height;if(!w||!h||src.complete===false)return src;
-    var size=w+'x'+h;
-    if(cacheSource!==src||cacheId!==id||cacheSize!==size){clear();cacheCanvas=make(src,id);cacheSource=src;cacheId=id;cacheSize=size;}
+    var size=w+'x'+h+'@'+(maxEdge||'preview');
+    if(cacheSource!==src||cacheId!==id||cacheSize!==size){clear();cacheCanvas=make(src,id,maxEdge,!!maxEdge);cacheSource=src;cacheId=id;cacheSize=size;}
     return cacheCanvas;
   }
   window.KPDesignColorways={isArtworkOnly:isArtworkOnly,choices:choices,choicesFor:choicesFor,profile:profile,prepare:prepare,valid:valid,make:make,thumbnail:thumbnail,source:source,clear:clear};

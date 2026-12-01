@@ -13,8 +13,8 @@
 
 <script>if(new URLSearchParams(location.search).get('staff')==='1')document.documentElement.classList.add('staff-mode');</script>
 <link rel="stylesheet" href="assets/staff-print.css">
-<script src="assets/print-png.js"></script>
-<script src="assets/print-geometry.js"></script>
+<script src="assets/print-png.js?v=print600-20261201"></script>
+<script src="assets/print-geometry.js?v=print600-20261201"></script>
 <script src="assets/case-shell.js?v=clear-mounted-2"></script>
 <script src="assets/mask-geometry.js?v=rated-all-20261124"></script>
 <script src="assets/rated-camera-geometry.js?v=rated-all-20261124"></script>
@@ -109,11 +109,11 @@ input::placeholder{color:#626269;opacity:1}
 body{background:#FFFBF7}
 h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;letter-spacing:-.01em}
 </style>
-<script src="assets/kp-config.js?v=rated-3"></script>
+<script src="assets/kp-config.js?v=frost-print-20261201"></script>
 <script src="assets/heic-loader.js"></script>
 <script src="assets/photo-screening.js?v=worker-1"></script>
 <script src="assets/colorway-catalog.js?v=confetti-picker-20261201"></script>
-<script src="assets/design-colorways.js?v=confetti-picker-20261201"></script>
+<script src="assets/design-colorways.js?v=print600-20261201"></script>
 <script src="instore/instore-lib.js?v=confetti-picker-20261201"></script>
 <style>
 .photo-looks{display:flex;gap:10px;overflow-x:auto;padding:6px 6px 14px;scroll-snap-type:x proximity}
@@ -610,8 +610,8 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
      have a clear kit: every panel mask lies inside its base kit's clear view mask (the S26 and S26 Ultra masks were
      intersected with it; tools/tests/rated_case.cjs checks all of them), so TPL and FIT stay the base kit's and the print
      file is the panel clipped out of the same template. RATED_ONLY is the phones with no clear case. Models in neither
-     list have no Rated Case. rated.template: every Rated print size is an estimate until a blank is measured, and
-     kpRatedPrintIssue lets staff print only kits set to 'measured'. rated.dropFt: the drop rating published for that
+     list have no Rated Case. rated.template records measurement provenance; kpRatedPrintIssue also accepts an explicit
+     owner approval for a matching phone, rim, panel mask and print dimensions. rated.dropFt: the drop rating published for that
      blank (feet), none for the iPhone Duo. */
   (function(){
     var RATED={'iPhone 13':'iphse25-i13','iPhone 14':'iphse25-i14','iPhone 15':'iphse25','iPhone 14 Pro':'iph14pro','iPhone 14 Pro Max':'iph14promax',
@@ -972,9 +972,9 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
     src.__edge='rgb('+(r/n|0)+','+(g/n|0)+','+(b/n|0)+')';
     return src.__edge;
   }
-  function drawDesignInto(c2, src, filterCss, variant){
+  function drawDesignInto(c2, src, filterCss, variant, printMaxEdge){
     variant=variant||state.variant;
-    src=KPDesignColorways.source(src,variant);
+    src=KPDesignColorways.source(src,variant,printMaxEdge);
     var iw=src.naturalWidth||src.width, ih=src.naturalHeight||src.height;
     var B=photoBox();
     // Fit means one complete photo with clear space around it. The same artwork
@@ -2348,7 +2348,7 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
   function updateFitNote(){
     var sp = printSpec[state.model];
     if (sp){
-      $('fitNote').textContent = 'Template for '+state.model+' — print canvas '+sp[0]+' × '+sp[1]+' mm ('+sp[2]+' × '+sp[3]+' px @ 300 DPI) · verify blank and camera clearance · '+((KITS[state.model]&&KITS[state.model].toughOnly)?'Qi2 magnet-aligned':'MagSafe aligned');
+      $('fitNote').textContent = 'Template for '+state.model+' — print canvas '+sp[0]+' × '+sp[1]+' mm ('+sp[2]+' × '+sp[3]+' px @ 300 DPI reference) · verify blank and camera clearance · '+((KITS[state.model]&&KITS[state.model].toughOnly)?'Qi2 magnet-aligned':'MagSafe aligned');
     } else {
       $('fitNote').textContent = 'Engineered for '+state.model+' — print template being finalized; sizing verified at the counter.';
     }
@@ -2928,15 +2928,20 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
     if(empty<=0||empty>=total) return '';
     return empty+' of '+total+' photo spots '+(empty===1?'is':'are')+' empty. Add photos before printing, or choose a layout with fewer photos.';
   }
-  /* Why a Rated Case design cannot be printed ('' when it can). Every Rated print size is an estimate until a blank is
-     measured, so this is an allow list: the config flag and the kit's own template must both say so. A Rated only kit
+  /* Why a Rated Case design cannot be printed ('' when it can). The global switch and either a measured template or
+     an explicit owner approval must allow it. Approval never changes the kit's measurement provenance. A Rated only kit
      counts as Rated whatever the case type says, and so does a Rated panel mask that is still loaded. */
   function kpPrintsRated(){ var k=KITS[state.model]; return state.caseType===CASE_RATED||!!(k&&k.ratedOnly)||/^view-rated-/.test(viewSrc||''); }
   function kpRatedPrintIssue(){
     if(!kpPrintsRated()) return '';
-    var k=KITS[state.model], only=!!(k&&k.ratedOnly);
-    if(!(window.KP_CONFIG&&KP_CONFIG.RATED_PRINT_READY===true)) return 'Rated Case printing is waiting on a test print with a real blank. '+(only?'This phone has no clear case, so check with Corey.':'Print this design on a clear case or check with Corey.');
-    if(!(k&&k.rated&&k.rated.template==='measured')) return 'The '+kpShort(state.model)+' Rated Case print size is an estimate, not a measured blank. Check with Corey before printing.';
+    var k=KITS[state.model], config=window.KP_CONFIG;
+    if(!(config&&config.RATED_PRINT_READY===true)) return 'Frost print downloads are currently paused. Check with Corey.';
+    var approval=config.RATED_PRINT_APPROVALS&&config.RATED_PRINT_APPROVALS[state.model],rim=kpRim();
+    var approved=approval&&approval.basis==='owner-confirmed'&&k&&k.rated&&TPL===k.tpl&&
+      approval.mask===k.rated.view&&approval.mask===viewSrc&&
+      approval.pxW===TPL.pxW&&approval.pxH===TPL.pxH&&
+      Array.isArray(approval.rims)&&rim&&approval.rims.indexOf(rim.n)!==-1;
+    if(!(k&&k.rated&&(k.rated.template==='measured'||approved))) return 'The '+kpShort(state.model)+' frost print template has not been approved for download. Check with Corey.';
     return '';
   }
   /* Staff print downloads (staff=1 workspace, the staff export link): everything kpPrintIssue checks, plus the two
@@ -2951,13 +2956,20 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
     if(opts&&opts.staff){ var staffIssue=kpStaffPrintIssue(); if(staffIssue){ kpToast(staffIssue); return false; } }
     try{return kpBuildPrintUnsafe(done);}catch(error){kpToast('Could not prepare this print. Reload the artwork and try again.');return false;}
   }
+  var PRINT_DPI=600;
+  function kpPrintSpec(){
+    if(!TPL||!FIT||!window.KPPrintGeometry)return null;
+    var m=KPPrintGeometry.metrics(TPL,FIT,PRINT_DPI),bleed=Math.round(18*PRINT_DPI/300);
+    return {w:m.w+2*bleed,h:m.h+2*bleed,dpi:PRINT_DPI,bleed:bleed};
+  }
   function kpBuildPrintUnsafe(done){
     var issue=kpPrintIssue();if(issue){kpToast(issue);return false;}
-    var pxW=TPL.pxW||Math.round(TPL.w*300/72), pxH=TPL.pxH||Math.round(TPL.h*300/72);
+    var printMetrics=KPPrintGeometry.metrics(TPL,FIT,PRINT_DPI),pxW=printMetrics.w,pxH=printMetrics.h;
     var k=pxW/TPL.w, ky=pxH/TPL.h;
-    var BLEED=18;   /* 1.5mm run-off at 300 DPI (constant: every printSpec/pxW is 300 DPI, template units vary) */
+    var BLEED=Math.round(18*PRINT_DPI/300); /* Same physical edge allowance, rendered at the export resolution. */
     var c=document.createElement('canvas'); c.width=pxW+2*BLEED; c.height=pxH+2*BLEED;
-    var c2=c.getContext('2d');
+    c.__kpPrintDpi=PRINT_DPI;
+    var c2=c.getContext('2d');c2.imageSmoothingQuality='high';
     c2.save();
     var m=new DOMMatrix().translate(BLEED,BLEED).scale(k,ky).scale(1/FIT.sx,1/FIT.sy).translate(-FIT.x,-FIT.y).multiply(designTransform());
     var src=state.photoImg;
@@ -2967,7 +2979,7 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
       drawTextLayer(c2);
       c2.restore();
       applyPrintMask(c2,BLEED);
-      done(c,'print-'+state.model.replace(/[^a-z0-9]+/gi,'')+(kpPrintsRated()?'-rated':'')+'-'+pxW+'x'+pxH+'-bleed1.5mm.png');
+      done(c,'print-'+state.model.replace(/[^a-z0-9]+/gi,'')+(kpPrintsRated()?'-rated':'')+'-'+pxW+'x'+pxH+'-'+PRINT_DPI+'dpi-bleed1.5mm.png');
       return;
     }
     if(state.layout){
@@ -2977,19 +2989,19 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
       drawCollageInto(c2,true);
     } else {
     c2.setTransform(m.a,m.b,m.c,m.d,m.e,m.f);
-    drawDesignInto(c2, src, state.filter);
+    drawDesignInto(c2, src, state.filter, state.variant, Math.max(pxW,pxH));
     }
     var m0=new DOMMatrix().translate(BLEED,BLEED).scale(k,ky).scale(1/FIT.sx,1/FIT.sy).translate(-FIT.x,-FIT.y);
     c2.setTransform(m0.a,m0.b,m0.c,m0.d,m0.e,m0.f);
     drawTextLayer(c2);
     c2.restore();
     applyPrintMask(c2,BLEED);
-    done(c,'print-'+state.model.replace(/[^a-z0-9]+/gi,'')+(kpPrintsRated()?'-rated':'')+'-'+pxW+'x'+pxH+'-bleed1.5mm.png');
+    done(c,'print-'+state.model.replace(/[^a-z0-9]+/gi,'')+(kpPrintsRated()?'-rated':'')+'-'+pxW+'x'+pxH+'-'+PRINT_DPI+'dpi-bleed1.5mm.png');
     return true;
   }
   function applyPrintMask(c2,BLEED){
     if(!(viewMaskCanvas&&viewReady))throw new Error('Print mask is not ready');
-    var m=KPPrintGeometry.metrics(TPL,FIT);
+    var m=KPPrintGeometry.metrics(TPL,FIT,PRINT_DPI);
     var key=[viewSrc,m.w,m.h,FIT.x,FIT.y,m.x,m.y,BLEED].join('|');
     if(!printMaskCache||printMaskCache.key!==key){
       var w=viewMaskCanvas.width,h=viewMaskCanvas.height;
@@ -3007,7 +3019,8 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
     for(var q=3;q<td.length;q+=4){ if(td[q]>8){ any=true; break; } }
     if(!any){ kpToast('Something went wrong — the print file came out empty. Please tell staff.'); return; }
     KPPrintPng.encode(c).then(function(blob){
-      var a=document.createElement('a'),u=URL.createObjectURL(blob);a.download=name;a.href=u;a.click();
+      var a=document.createElement('a'),u=URL.createObjectURL(blob);a.download=name;a.href=u;a.target='_self';a.hidden=true;
+      document.body.appendChild(a);try{a.click();}finally{a.remove();}
       setTimeout(function(){URL.revokeObjectURL(u);},60000);
     },function(){kpToast('Could not prepare the print file. Please try again.');});
   }
@@ -3428,7 +3441,7 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
       spare:kpSpare.length};
   }
   /* staff and QA hook (Fit Lab, print checks): read-only access to the live state */
-  window.__kp={orderPricing:orderPricing, get state(){ return state; }, printSpec:function(){return TPL?{w:(TPL.pxW||Math.round(TPL.w*300/72))+36,h:(TPL.pxH||Math.round(TPL.h*300/72))+36}:null;}, printIssue:kpPrintIssue, staffPrintIssue:kpStaffPrintIssue, dpi:kpEffectiveDpi, preset:kpPreset, buildPrint:kpBuildPrint, render:render, layout:kpLayoutInfo, designEntry:kpDesignEntry, caseLabel:kpCaseLabel, resetCase:kpResetCase };
+  window.__kp={orderPricing:orderPricing, get state(){ return state; }, printSpec:kpPrintSpec, printIssue:kpPrintIssue, staffPrintIssue:kpStaffPrintIssue, dpi:kpEffectiveDpi, preset:kpPreset, buildPrint:kpBuildPrint, render:render, layout:kpLayoutInfo, designEntry:kpDesignEntry, caseLabel:kpCaseLabel, resetCase:kpResetCase };
   // Presentation adapter: existing compositor/print engine remains the single source.
   var editorKeys=['variant','text','textFont','textColor','textSize','textPos','textVertical','px','py','scale','rot','fitMode'];
   var editorSources=new WeakMap(),editorSourceID=0,editorPurged=false;
@@ -3543,6 +3556,6 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
     var svg=t.querySelector('svg'); if(svg) svg.style.transform=open?'':'rotate(90deg)';
   });
 </script>
-<script src="assets/staff-print.js?v=rated-all-20261124"></script>
+<script src="assets/staff-print.js?v=frost-print-20261201"></script>
 </body>
 </html>
