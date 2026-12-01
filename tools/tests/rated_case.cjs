@@ -2,7 +2,7 @@
    Covers: the case choice under the case (shown only for phones with a Rated kit), the case photo and panel mask swap,
    rim chips, prices with and without glass in the footer, Preview, counter review and counter card, collage and words
    on the Rated panel, the fallback toast, undo and purge, kiosk, the staff workspace gate (Rated Case printing waits on
-   KP_CONFIG.RATED_PRINT_READY) and partial collages (customers may review, staff downloads wait for every photo).
+   KP_CONFIG.RATED_PRINT_READY and a measured or explicitly approved template) and partial collages (customers may review, staff downloads wait for every photo).
    Release fixes: case and rim kept in the address (reload, shared link), the name stays on the Rated panel at the
    slider ends, words on the Rated panel, every Rated mask inside its clear mask, the staff status after a mid download
    case change, Galaxy setup links, the case size budget (phones, laptops, kiosk), the rim label, the toast in the phone
@@ -28,7 +28,9 @@ function check(name,ok,detail){results.push({name,ok:!!ok,detail});console.log((
 const MODEL='iphone-17-pro-max',DESIGN='city-night-new-york.jpg',STORE='West Chester, PA';
 const CLEAR='MagSafe Clear',RATED='Rated Case';
 const PARTIAL='2 of 6 photo spots are empty. Add photos before printing, or choose a layout with fewer photos.';
-const STAFF_RATED='Rated Case printing is waiting on a test print with a real blank. Print this design on a clear case or check with Corey.';
+const ratedNotApproved=model=>'The '+model+' frost print template has not been approved for download. Check with Corey.';
+const STAFF_RATED=ratedNotApproved('iPhone 17 Pro Max');
+const STAFF_PAUSED='Frost print downloads are currently paused. Check with Corey.';
 const FALLBACK='A frost case is not available for iPhone 13 mini yet. Showing the clear case.';
 const FORCED='This phone comes in a frost case. Your case is now $49.99.';
 /* the pick code line of the counter card, e.g. "Pick code · 17PM-SCN-131-G-S1-P1-FS" */
@@ -586,22 +588,23 @@ async function closeReview(p){await p.locator('#reviewEditDesign').click();await
    p=await open('kiosk=1&store='+encodeURIComponent(STORE)+'&model=pixel-10&design='+DESIGN);
    for(let i=0;i<3;i++){await p.locator('#studioNext').click();await p.waitForTimeout(250);}
    check(tag+' kiosk review names the rim and no staff wording',await p.waitForFunction(()=>[...document.querySelectorAll('#reviewOverview > *')].some(e=>e.textContent==='Google Pixel 10 · Clear Frost rim'&&e.getClientRects().length>0)&&!/Rated Case/.test(document.getElementById('reviewOverview').textContent),null,{timeout:8000}).then(()=>true,()=>false));await p.close();
-   /* print: an allow list. The flag alone never unblocks an estimated size, and the case type cannot get around it */
+   /* print: only measured or explicitly approved templates are allowed; the global pause and loaded mask still gate them. */
    p=await open('model=pixel-10&design='+DESIGN);
-   const pg=await p.evaluate(()=>{const a=__kp.staffPrintIssue(),s=__kp.state;s.caseType='MagSafe Clear';const b=__kp.staffPrintIssue();s.caseType='Rated Case';KP_CONFIG.RATED_PRINT_READY=true;const c=__kp.staffPrintIssue();s.caseType='MagSafe Clear';const d=__kp.staffPrintIssue();s.caseType='Rated Case';let file='',built=false;__kp.buildPrint(()=>{built=true;},{staff:true});__kp.buildPrint((x,n)=>{file=n;});KP_CONFIG.RATED_PRINT_READY=false;return {a,b,c,d,built,file};});
-   check(tag+' print blocked with its own message',pg.a==='Rated Case printing is waiting on a test print with a real blank. This phone has no clear case, so check with Corey.'&&pg.b===pg.a,pg);
-   check(tag+' RATED_PRINT_READY alone does not unblock an estimated size',/^The Pixel 10 Rated Case print size is an estimate/.test(pg.c)&&pg.d===pg.c&&!pg.built,pg);
+   const pg=await p.evaluate(()=>{const initialReady=KP_CONFIG.RATED_PRINT_READY,unapproved=__kp.staffPrintIssue(),s=__kp.state;KP_CONFIG.RATED_PRINT_READY=false;const a=__kp.staffPrintIssue();s.caseType='MagSafe Clear';const b=__kp.staffPrintIssue();s.caseType='Rated Case';KP_CONFIG.RATED_PRINT_READY=true;const c=__kp.staffPrintIssue();s.caseType='MagSafe Clear';const d=__kp.staffPrintIssue();s.caseType='Rated Case';let file='',built=false;__kp.buildPrint(()=>{built=true;},{staff:true});__kp.buildPrint((x,n)=>{file=n;});KP_CONFIG.RATED_PRINT_READY=initialReady;return {initialReady,unapproved,a,b,c,d,built,file};});
+   check(tag+' the unapproved Pixel remains blocked with downloads enabled',pg.initialReady===true&&pg.unapproved===ratedNotApproved('Pixel 10'),pg);
+   check(tag+' an explicit global pause blocks a frost-only phone even with the wrong case type',pg.a===STAFF_PAUSED&&pg.b===pg.a,pg);
+   check(tag+' RATED_PRINT_READY alone does not approve an estimated template',pg.c===ratedNotApproved('Pixel 10')&&pg.d===pg.c&&!pg.built,pg);
    check(tag+' the print file name says rated',/^print-GooglePixel10-rated-850x1805-/.test(pg.file),pg.file);
    await setModel(p,'iPhone 17');await pickCase(p,RATED);
-   check(tag+' a phone with both cases is blocked the same way, and its clear print is not',await p.evaluate(()=>{KP_CONFIG.RATED_PRINT_READY=true;const a=__kp.staffPrintIssue();KP_CONFIG.RATED_PRINT_READY=false;KPStudioCore.setCase('MagSafe Clear');return /^The iPhone 17 Rated Case print size is an estimate/.test(a);})&&await p.waitForFunction(()=>__kp.staffPrintIssue()==='',null,{timeout:8000}).then(()=>true,()=>false));await p.close();
+   check(tag+' an unapproved phone with both cases stays blocked, while its clear print ignores the frost pause',await p.evaluate(expected=>{KP_CONFIG.RATED_PRINT_READY=true;const a=__kp.staffPrintIssue();KP_CONFIG.RATED_PRINT_READY=false;KPStudioCore.setCase('MagSafe Clear');return a===expected;},ratedNotApproved('iPhone 17'))&&await p.waitForFunction(()=>__kp.staffPrintIssue()==='',null,{timeout:8000}).then(()=>true,()=>false));await p.close();
    /* staff workspace */
    p=await ctx.newPage();const se=[];await hooked(p,se);await p.setViewportSize({width:1440,height:1000});await p.goto(base+'customizer.html?staff=1&model=pixel-10&design='+DESIGN);
    await p.waitForFunction(()=>window.__kp&&__kp.state.photoImg&&!__kp.state.libraryLoading&&!__kp.printIssue(),null,{timeout:20000});await p.waitForTimeout(1200);
    const sr=await p.evaluate(()=>({row:getComputedStyle(document.getElementById('ctRow')).display,clear:getComputedStyle(document.getElementById('ctClear')).display,price:document.getElementById('ctPriceRated').textContent,status:document.getElementById('spStatus').textContent,dl:document.getElementById('spDownload').disabled,c:document.getElementById('spCase').textContent,
     thumb:(()=>{const c=document.getElementById('ctThumbRated'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i])n++;return n;})()}));
-   check(tag+' staff rail: one card with its photo, download blocked',sr.row==='grid'&&sr.clear==='none'&&sr.dl&&/This phone has no clear case/.test(sr.status)&&sr.c==='Rated Case · Clear Frost'&&sr.thumb>1000&&sr.price==='$49.99 · '+DROP,sr);
+   check(tag+' staff rail: one card with its photo, download blocked',sr.row==='grid'&&sr.clear==='none'&&sr.dl&&sr.status===ratedNotApproved('Pixel 10')&&sr.c==='Rated Case · Clear Frost'&&sr.thumb>1000&&sr.price==='$49.99 · '+DROP,sr);
    await p.evaluate(()=>__kp.resetCase());await p.waitForTimeout(600);
-   check(tag+' staff Next customer on a Rated only phone stays Rated and blocked',await p.evaluate(()=>__kp.state.caseType==='Rated Case'&&__kp.state.ratedForced&&/no clear case/.test(__kp.staffPrintIssue()))&&!se.length,se);
+   check(tag+' staff Next customer on a Rated only phone stays Rated and blocked',await p.evaluate(()=>__kp.state.caseType==='Rated Case'&&__kp.state.ratedForced&&__kp.staffPrintIssue()==='The Pixel 10 frost print template has not been approved for download. Check with Corey.')&&!se.length,se);
    await p.close();await ctx.close();
    /* the name stays whole on the panel, level and upright, at both ends of the slider */
    const c2=await browser.newContext({serviceWorkers:'block',viewport:{width:390,height:844},isMobile:true,hasTouch:true}),page=await c2.newPage();const errors=[];await hooked(page,errors);
@@ -658,7 +661,7 @@ async function closeReview(p){await p.locator('#reviewEditDesign').click();await
    p=await ctx.newPage();await hooked(p,[]);await p.goto(base+'customizer.html?staff=1&design='+DESIGN+'&model=iPhone-17-Pro&case=rated');
    await p.waitForFunction(()=>window.__kp&&__kp.state.photoImg&&!__kp.state.libraryLoading&&!__kp.printIssue(),null,{timeout:20000});
    const lm=await p.evaluate(()=>{__kp.state.caseType='MagSafe Clear';let file='';__kp.buildPrint((c,n)=>{file=n;});return {issue:__kp.staffPrintIssue(),file};});
-   check(tag+' a wrong case type cannot print the Rated panel',lm.issue===STAFF_RATED&&/-rated-/.test(lm.file),lm);
+   check(tag+' a wrong case type cannot print the Rated panel',lm.issue===ratedNotApproved('iPhone 17 Pro')&&/-rated-/.test(lm.file),lm);
    await p.close();
    /* setup links: the link's case is its own, not the first phone's */
    p=await open('model=pixel-10&setup='+encodeURIComponent(JSON.stringify({m:'iPhone 17 Pro',ct:'Rated Case',cal:{dx:0,dy:0,s:1,cdx:0,cdy:0,cs:1},ph:{px:0,py:0,sc:1,rot:0,f:'none',v:'original'},d:DESIGN})));

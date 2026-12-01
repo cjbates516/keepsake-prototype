@@ -56,7 +56,10 @@ check('the 20 iPad frost phones and the 6 it keeps clear are the 26 with both ca
 check('every phone with a clear case is a store phone, and no other',same(store.map(r=>r.name),both.concat(clear).map(short)),store.map(r=>r.name));
 check('both phones with 20 ft: the price line says it right',both.every(m=>priceLine(m)==='Clear $44.99 · Frost $49.99 with 20 ft drop protection · Confirm availability in store.'),both.filter(m=>kits[m].rated.dropFt!==20));
 check('every frost phone but the Duo publishes 20 ft, the Duo none',models.every(m=>!kits[m].rated||kits[m].rated.dropFt===(m==='iPhone Duo'?undefined:20)),models.filter(m=>kits[m].rated&&kits[m].rated.dropFt!==(m==='iPhone Duo'?undefined:20)));
-check('printing a Rated Case stays locked',cfg.RATED_PRINT_READY===false&&models.every(m=>!kits[m].rated||kits[m].rated.template!=='measured'));
+const printApprovals=cfg.RATED_PRINT_APPROVALS||{},approved18=printApprovals['iPhone 18 Pro'],kit18=kits['iPhone 18 Pro'];
+check('frost downloads have exactly one owner-approved phone: iPhone 18 Pro',cfg.RATED_PRINT_READY===true&&same(Object.keys(printApprovals),['iPhone 18 Pro'])&&approved18?.basis==='owner-confirmed'&&approved18.approvedBy==='Corey'&&approved18.approvedOn==='2026-12-01',printApprovals);
+check('18 Pro approval matches its existing shared 17 Pro geometry and both frost rims',!!approved18&&approved18.mask==='view-rated-iph17pro.png'&&approved18.mask===kit18.rated.view&&approved18.pxW===846&&approved18.pxH===1779&&approved18.pxW===kit18.tpl.pxW&&approved18.pxH===kit18.tpl.pxH&&same(approved18.rims,FRAMES)&&same(approved18.rims,rimsOf('iPhone 18 Pro'))&&equal(kit18.tpl,{w:203.25,h:426.75,pxW:846,pxH:1779})&&equal(kit18.fit,{x:721.8,y:371.52,sx:5.183,sy:5.28})&&equal(kit18.tpl,kits['iPhone 17 Pro'].tpl)&&equal(kit18.fit,kits['iPhone 17 Pro'].fit),{approval:approved18,tpl:kit18.tpl,fit:kit18.fit});
+check('owner approval does not relabel measurement provenance or unlock other frost phones',models.every(m=>!kits[m].rated||(kits[m].rated.template==='estimate'&&(m==='iPhone 18 Pro'||!Object.prototype.hasOwnProperty.call(printApprovals,m)))));
 
 /* ---- files ---- */
 const win={};vm.runInNewContext(read('assets/rated-phones.js')+read('assets/rated-camera-geometry.js')+read('assets/frost-cases.js'),{window:win});

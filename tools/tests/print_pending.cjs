@@ -8,7 +8,7 @@ const base=process.env.KP_BASE||'http://127.0.0.1:8766/';
  await p.waitForFunction(()=>window.__kp);await p.locator('#nameInput').fill('Before');
  await p.locator('#spDownload:not([disabled])').waitFor();let downloads=0;p.on('download',()=>downloads++);
  await p.evaluate(()=>{const original=KPPrintPng.encode;window.restoreEncode=()=>KPPrintPng.encode=original;KPPrintPng.encode=c=>new Promise((resolve,reject)=>{window.finishHeld=()=>original(c).then(resolve,reject);});});
- await p.locator('#spDownload').click();await p.locator('#nameInput').fill('After');
+ await p.locator('#spDownload').click();await p.waitForFunction(()=>typeof window.finishHeld==='function');await p.locator('#nameInput').fill('After');
  await p.evaluate(()=>finishHeld());await p.locator('#spDownload:not([disabled])').waitFor();await p.waitForTimeout(300);
  assert.equal(downloads,0,engine+': stale artwork must not download');
  assert.match(await p.locator('#spStatus').innerText(),/Artwork changed/,engine+': cancellation remains visible');
