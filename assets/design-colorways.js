@@ -49,7 +49,7 @@
       return new Promise(function(resolve){
       var im=new Image(),timer=setTimeout(function(){im.onload=im.onerror=null;im.src='';resolve(null);},12000);
       im.onload=function(){clearTimeout(timer);resolve(im);};im.onerror=function(){clearTimeout(timer);resolve(null);};
-      var url=new URL('colorways/'+(small?'thumbs/':'')+file,base);url.searchParams.set('v',pf.variantHashes[i]);im.src=url.href;
+      var url=new URL('colorways/'+(small?'thumbs/':'')+file,base);url.searchParams.set('v',small&&pf.variantThumbnailHashes&&pf.variantThumbnailHashes[i]||pf.variantHashes[i]);im.src=url.href;
     });})).then(function(images){src.__kpVariantImages=images;delete src.__kpVariantPromise;return src;},function(error){delete src.__kpVariantPromise;throw error;});
     return src.__kpVariantPromise;
   }
@@ -160,6 +160,34 @@
     }
     cv.naturalWidth=cv.width;cv.naturalHeight=cv.height;return cv;
   }
+  // Crop from the source pixels before reducing to the requested display size.
+  // A portrait's short edge must not be reduced to a tiny intermediate canvas
+  // and then enlarged to fill a wide color picker.
+  function thumbnail(src,id,width,height){
+    width=Math.max(1,Math.round(Number(width)||1));height=Math.max(1,Math.round(Number(height)||1));
+    if(!Number.isFinite(width)||!Number.isFinite(height))throw new Error('Invalid thumbnail dimensions');
+    var iw=src.naturalWidth||src.width,ih=src.naturalHeight||src.height;
+    if(!iw||!ih||src.complete===false)throw new Error('Artwork is still loading');
+    var pf=profile(src),available=choicesFor(src),look=available.find(function(c){return c.id===id;});
+    if(pf&&id&&id!=='original'&&!look)throw new Error('This background is unavailable. Choose Original to keep the artwork full size.');
+    var art=src,composed=null;
+    if(pf&&pf.method==='assets'&&look&&look.id!=='original'){
+      art=src.__kpVariantImages&&src.__kpVariantImages[look.code-1];
+      if(!art)throw new Error('Colorway artwork is still loading');
+    }else if(pf&&(pf.method==='yosemite'||pf.caseLayout==='centered-poster'||look&&look.id!=='original')){
+      composed=make(src,id,Math.max(iw,ih));art=composed;
+    }
+    iw=art.naturalWidth||art.width;ih=art.naturalHeight||art.height;
+    var ratio=width/height,sw=iw,sh=ih;
+    if(iw/ih>ratio)sw=ih*ratio;else sh=iw/ratio;
+    // Cap the result at the available crop resolution; never invent extra pixels.
+    var scale=Math.min(1,sw/width,sh/height),cv=document.createElement('canvas');
+    cv.width=Math.max(1,Math.floor(width*scale));cv.height=Math.max(1,Math.floor(height*scale));
+    var cx=cv.getContext('2d');cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
+    cx.drawImage(art,(iw-sw)/2,(ih-sh)/2,sw,sh,0,0,cv.width,cv.height);
+    if(composed)composed.width=composed.height=0;
+    return cv;
+  }
   function source(src,id){
     if(profile(src)&&id&&id!=='original'&&!choicesFor(src).some(function(c){return c.id===id;}))throw new Error('Selected colorway is unavailable');
     if(!src||!choicesFor(src).some(function(c){return c.id===id;})||!profile(src)||(id==='original'&&profile(src).method!=='yosemite'&&profile(src).caseLayout!=='centered-poster')){clear();return src;}
@@ -175,5 +203,5 @@
     if(cacheSource!==src||cacheId!==id||cacheSize!==size){clear();cacheCanvas=make(src,id);cacheSource=src;cacheId=id;cacheSize=size;}
     return cacheCanvas;
   }
-  window.KPDesignColorways={isArtworkOnly:isArtworkOnly,choices:choices,choicesFor:choicesFor,profile:profile,prepare:prepare,valid:valid,make:make,source:source,clear:clear};
+  window.KPDesignColorways={isArtworkOnly:isArtworkOnly,choices:choices,choicesFor:choicesFor,profile:profile,prepare:prepare,valid:valid,make:make,thumbnail:thumbnail,source:source,clear:clear};
 })();

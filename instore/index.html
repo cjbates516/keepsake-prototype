@@ -352,12 +352,12 @@
 
 
 <div id="idleNotice" hidden role="status"><span>Still browsing? This screen will reset soon.</span><button type="button" class="ghost" id="keepBrowsing">Keep browsing</button></div>
-<script src="../assets/colorway-catalog.js?v=clear-blooms-20261130"></script>
-<script src="../assets/design-colorways.js?v=clear-blooms-20261130"></script>
+<script src="../assets/colorway-catalog.js?v=confetti-picker-20261201"></script>
+<script src="../assets/design-colorways.js?v=confetti-picker-20261201"></script>
 <script src="../assets/print-layouts.js?v=rated-all-20261124"></script><script src="../assets/rated-phones.js?v=drop-20261128"></script>
 <script src="../assets/kp-config.js"></script>
 <script src="../assets/seasonal-visibility.js"></script><script src="../assets/case-shell.js?v=clear-mounted-2"></script>
-<script src="../assets/rated-camera-geometry.js?v=rated-all-20261124"></script><script src="../assets/frost-cases.js?v=rated-all-20261124"></script><script src="instore-lib.js?v=clear-icons-20261130"></script>
+<script src="../assets/rated-camera-geometry.js?v=rated-all-20261124"></script><script src="../assets/frost-cases.js?v=rated-all-20261124"></script><script src="instore-lib.js?v=confetti-picker-20261201"></script>
 <script>
 (function () {
   'use strict';
@@ -444,7 +444,7 @@
     if(state.filter!=='all')list=list.filter(function(d){return d._col.code===state.filter;});
     if(state.filter==='CLR')list=list.filter(function(d){return KPClearIcons.matches(d,state.motif);});
     var words=state.query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-    return list.filter(function(d){var text=(cleanTitle(d.title)+' '+d._col.label+' '+collectionLabel(d._col.label)).toLowerCase();return words.every(function(w){return text.indexOf(w)!==-1;});});
+    return list.filter(function(d){var text=(cleanTitle(d.title)+' '+(d.search_terms||'')+' '+d._col.label+' '+collectionLabel(d._col.label)).toLowerCase();return words.every(function(w){return text.indexOf(w)!==-1;});});
   }
   function buildChips() {
     var list = data.designsFor(state.model).filter(function(d){return KPSeason.visible(d);}), has = {};
@@ -555,7 +555,7 @@
     if (!d || !m) { done(); return; }
     var cache = urls[m.id] || (urls[m.id] = {});
     if (cache[file]) { job.img.src = cache[file]; job.img.classList.remove('wait', 'fail'); done(); return; }
-    Promise.all([KPI.prepModel(m, TILE_W, true, sampleRim(m)), KPI.loadImage(KPI.thumbUrl(d), { cache: false, timeout: 12000 })]).then(function (r) {
+    Promise.all([KPI.prepModel(m, TILE_W, true, sampleRim(m)), KPI.loadImage(KPI.thumbUrl(d), { cache: false, timeout: 12000, designFile:d.file })]).then(function (r) {
       return KPI.renderToUrl(r[0], r[1], TILE_BG);
     }).then(function (u) {
       if (state.model !== m) { revoke(u); done(); return; }
@@ -614,7 +614,7 @@
       $('colorwayButtons').querySelectorAll('button').forEach(function(button,i){
         var choice=options[i],im=document.createElement('img');im.alt='';im.width=32;im.height=44;
         im.style.cssText='object-fit:cover;border-radius:4px;vertical-align:middle;margin-right:8px';
-        im.src=choice.id==='original'?KPI.thumbUrl(d):'../assets/designs/colorways/thumbs/'+encodeURIComponent(profile.variants[choice.code-1])+'?v='+profile.variantHashes[choice.code-1];
+        im.src=choice.id==='original'?KPI.thumbUrl(d):'../assets/designs/colorways/thumbs/'+encodeURIComponent(profile.variants[choice.code-1])+'?v='+(profile.variantThumbnailHashes||profile.variantHashes)[choice.code-1];
         button.querySelector('span').replaceWith(im);
       });
     }
@@ -634,7 +634,7 @@
     if(state.screen!==3){show(3);$('dname').tabIndex=-1;$('dname').focus({preventScroll:true});}
     var mine = d, look=state.colorway, seq = ++previewSeq;
     KPI.prepModel(m, BIG_W, true, sampleRim(m)).then(function (prep) {
-      if(bigImageFile!==file||!bigImagePromise){bigImageFile=file;bigImagePromise=KPI.loadImage(KPI.fullUrl(d), { cache: false, timeout: 15000 }).catch(function () {return KPI.loadImage(KPI.thumbUrl(d), { cache: false, timeout: 12000 });});bigImagePromise.catch(function(){if(bigImageFile===file)bigImagePromise=null;});}
+      if(bigImageFile!==file||!bigImagePromise){bigImageFile=file;bigImagePromise=KPI.loadImage(KPI.fullUrl(d), { cache: false, timeout: 15000 }).catch(function () {return KPI.loadImage(KPI.thumbUrl(d), { cache: false, timeout: 12000, designFile:d.file });});bigImagePromise.catch(function(){if(bigImageFile===file)bigImagePromise=null;});}
       return bigImagePromise.then(function (im) {
         return KPI.renderToUrl(prep, im, null, look);
       });

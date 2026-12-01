@@ -103,7 +103,7 @@
       };
       data.designsFor = function (model) {
         return designs.filter(function (d) {
-          return !d.compatible_models || d.compatible_models.indexOf(model.id) > -1;
+          return !d.browse_alias_of && (!d.compatible_models || d.compatible_models.indexOf(model.id) > -1);
         });
       };
       return data;
@@ -181,7 +181,7 @@
     return s.replace(/^[,\s]+/, '') || String(t || '').replace(/[-\u2010-\u2015\u2212]+/g, ' ').trim();
   };
   KPI.formatPrice = function (p) { return '$' + Number(p).toFixed(2); };
-  KPI.thumbUrl = function (d) { return ROOT + 'assets/designs/thumbs/' + encodeURIComponent(d.file) + '?v=' + (d.thumbnail_version || d.hash || '1'); };
+  KPI.thumbUrl = function (d) { return ROOT + 'assets/designs/thumbs/' + encodeURIComponent(d.thumbnail_file || d.file) + '?v=' + (d.thumbnail_version || d.hash || '1'); };
   KPI.fullUrl = function (d) { return ROOT + 'assets/designs/' + encodeURIComponent(d.file) + '?v=' + (d.hash || '1'); };
   KPI.customizerUrl = function (model, d, colorway, glass, charger, accessories, store, rim, finish) {
     return ROOT + 'customizer.html?staff=1&design=' + encodeURIComponent(d.file) + '&model=' + encodeURIComponent(model.name.replace(/ /g, '-'))+(colorway&&colorway!=='original'?'&colorway='+encodeURIComponent(colorway):'')+(glass?'&glass=1':'')+(charger?'&charger=1':'')+(accessories&&accessories.length?'&extras='+encodeURIComponent(accessories.join(',')):'')+(store?'&store='+encodeURIComponent(store):'')+(rim?'&case=rated&rim='+encodeURIComponent(rim):'')+(finish?'&finish='+encodeURIComponent(finish):'');
@@ -207,7 +207,7 @@
       im.onload = function () { finish(true); };
       im.onerror = function () { finish(false); };
       if (opts.timeout) timer = setTimeout(function () { finish(false); }, opts.timeout);
-      if(src.indexOf('assets/designs/')>=0) im.__kpDesignFile=decodeURIComponent(src.split('?')[0].split('/').pop());
+      if(src.indexOf('assets/designs/')>=0) im.__kpDesignFile=opts.designFile||decodeURIComponent(src.split('?')[0].split('/').pop());
       im.src = src;
     });
     if (keep) { imgCache[src] = p; p.catch(function () { delete imgCache[src]; }); }
