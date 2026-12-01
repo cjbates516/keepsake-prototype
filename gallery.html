@@ -101,8 +101,8 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
 <link rel="stylesheet" href="assets/storefront.css">
 <script src="assets/case-shell.js?v=clear-mounted-2"></script>
 <script src="assets/print-layouts.js?v=rated-all-20261124"></script><script src="assets/rated-phones.js?v=drop-20261128"></script><script src="assets/rated-camera-geometry.js?v=rated-all-20261124"></script><script src="assets/frost-cases.js?v=rated-all-20261124"></script>
-<script src="assets/colorway-catalog.js?v=clear-blooms-20261130"></script>
-<script src="assets/design-colorways.js?v=clear-blooms-20261130"></script>
+<script src="assets/colorway-catalog.js?v=confetti-picker-20261201"></script>
+<script src="assets/design-colorways.js?v=confetti-picker-20261201"></script>
 <link rel="stylesheet" href="assets/shop-refresh.css?v=frost-20261124">
 <script src="assets/homepage.js" defer></script>
 <script src="assets/shop-dialogs.js" defer></script>
@@ -330,7 +330,7 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
       });
     };
     var record=designs.find(function(d){return d.file===file;});
-    img.src = 'assets/designs/thumbs/' + file + (record&&record.thumbnail_version?'?v='+encodeURIComponent(record.thumbnail_version):'');
+    img.src = 'assets/designs/thumbs/' + (record&&record.thumbnail_file||file) + (record&&record.thumbnail_version?'?v='+encodeURIComponent(record.thumbnail_version):'');
     designImgs[file] = img;
   }
 
@@ -375,10 +375,23 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
       if(!card.isConnected||card.dataset.thumbsLoaded!==ticket)return;
       card.querySelectorAll('.artwork-thumb').forEach(function(b){
         if(!KPDesignColorways.choicesFor(src).some(function(o){return o.id===b.dataset.look;})){b.disabled=true;b.title='This background could not load';return;}
-        var c=KPDesignColorways.make(src,b.dataset.look,128);b.querySelector('img').src=c.toDataURL('image/webp',.8);c.width=c.height=0;
+        var im=b.querySelector('img'),rect=im.getBoundingClientRect(),density=Math.min(window.devicePixelRatio||1,2);
+        var c=KPDesignColorways.thumbnail(src,b.dataset.look,Math.ceil((rect.width||64)*density),Math.ceil((rect.height||72)*density));
+        im.src=c.toDataURL('image/webp',.94);c.width=c.height=0;
       });
     }).catch(function(){if(card.dataset.thumbsLoaded===ticket)delete card.dataset.thumbsLoaded;});
   }
+  // Regenerate at the new pixel size after a tablet rotates or the window grows.
+  var artworkResizeTimer;
+  window.addEventListener('resize',function(){
+    clearTimeout(artworkResizeTimer);
+    artworkResizeTimer=setTimeout(function(){
+      document.querySelectorAll('#grid .kpCard[data-thumbs-loaded]').forEach(function(card){
+        var src=designImgs[card.dataset.file];if(!src||!src.naturalWidth)return;
+        delete card.dataset.thumbsLoaded;loadArtworkThumbs(card,src);
+      });
+    },120);
+  },{passive:true});
   document.addEventListener('click',function(e){var b=e.target.closest('.artwork-thumb');if(!b)return;var select=b.closest('.kpCard').querySelector('.artwork-picker');select.value=b.dataset.look;select.dispatchEvent(new Event('change',{bubbles:true}));});
   function updateCaseLinks(card){
     var file=card.dataset.file;
@@ -867,7 +880,7 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
       if (filter === 'City maps' && stateSel && d.state !== stateSel) return false;
       if (colorSel && (d.color||[]).indexOf(colorSel) === -1) return false;
       if (searchQ){
-        var hay=(d.title+' '+d.category+' '+categoryLabel(d.category)).toLowerCase();
+        var hay=(d.title+' '+(d.search_terms||'')+' '+d.category+' '+categoryLabel(d.category)).toLowerCase();
         if (searchQ.split(/\s+/).some(function(t){ return hay.indexOf(t)===-1; })) return false;
       }
       return true;
@@ -1111,13 +1124,15 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
   $('deskSearch').addEventListener('input', onSearchInput);
   fetch('assets/designs/designs.json', {cache:'no-cache'}).then(function(r){ return r.json(); }).then(function(d){
     var staffMode = /[?&]staff=1/.test(location.search);
-    designs = staffMode ? d : d.filter(function(x){ return !x.hidden && x.active!==false && KPSeason.visible(x); });
+    var availableDesigns = staffMode ? d : d.filter(function(x){ return !x.hidden && x.active!==false && KPSeason.visible(x); });
+    // Keep legacy design IDs available to existing links; browse each color family once.
+    designs = availableDesigns.filter(function(x){ return !x.browse_alias_of; });
     designs.forEach(function(design){ if (design.displayColorway) artworkPicks[design.file]=design.displayColorway; });
     if (filter !== 'All' && !designs.some(function(x){ return x.category === filter; })) filter = 'All';
     renderCatStrip(); renderDeviceBar(); renderFilters(); renderStates(); renderColors(); renderGrid();
     preloadDevice(device);
     KPCaseShell.ready.then(function(){syncCaseView();refreshVisible();});
-    var requested=entryParams.get('pick'), chosen=designs.find(function(item){return item.file===requested;});
+    var requested=entryParams.get('pick'), chosen=availableDesigns.find(function(item){return item.file===requested;});
     if(chosen){var selectedLook=entryParams.get('colorway')||'original';if(KPDesignColorways.choicesFor({__kpDesignFile:requested}).some(function(look){return look.id===selectedLook;}))artworkPicks[requested]=selectedLook;pendingDesign=requested;pendingBack=entryParams.get('back');kpOpenDrawer();}
     var brand=entryParams.get('brand');if(!chosen&&!device&&KP_BRANDS[brand]&&KP_BRANDS[brand].length)kpOpenDrawer(brand);
   }).catch(function(){

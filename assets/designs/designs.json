@@ -135,11 +135,14 @@
 "credit": "Keepsake · original AI-assisted artwork",
 "license": "Original artwork",
 "active": true,
-"added": "2026-11-27"
+"added": "2026-11-27",
+"browse_alias_of": "kp-confetti-party.png",
+"thumbnail_file": "kp-ocean-confetti.webp",
+"thumbnail_version": "31edaee09eec"
 },
 {
 "file": "kp-confetti-party.png",
-"title": "Confetti Party",
+"title": "Confetti Paint",
 "category": "Paint Party",
 "collection": "Confetti Paint",
 "color": [
@@ -153,7 +156,10 @@
 "credit": "Keepsake · original AI-assisted artwork",
 "license": "Original artwork",
 "active": true,
-"added": "2026-11-27"
+"added": "2026-11-27",
+"search_terms": "Confetti Party Ocean Confetti Pastel Confetti Jewel Confetti",
+"thumbnail_file": "kp-confetti-party.webp",
+"thumbnail_version": "3463ae6a0b71"
 },
 {
 "file": "kp-pastel-confetti.png",
@@ -171,7 +177,10 @@
 "credit": "Keepsake · original AI-assisted artwork",
 "license": "Original artwork",
 "active": true,
-"added": "2026-11-27"
+"added": "2026-11-27",
+"browse_alias_of": "kp-confetti-party.png",
+"thumbnail_file": "kp-pastel-confetti.webp",
+"thumbnail_version": "155767f0d016"
 },
 {
 "file": "kp-jewel-confetti.png",
@@ -189,7 +198,10 @@
 "credit": "Keepsake · original AI-assisted artwork",
 "license": "Original artwork",
 "active": true,
-"added": "2026-11-27"
+"added": "2026-11-27",
+"browse_alias_of": "kp-confetti-party.png",
+"thumbnail_file": "kp-jewel-confetti.webp",
+"thumbnail_version": "4984c4c6108f"
 },
 {
 "file": "kp-neon-lucky-little-things.png",
