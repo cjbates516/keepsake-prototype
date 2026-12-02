@@ -66,7 +66,8 @@
       move(photoPanel,'uploadBtn','fileInput','slotButtons','slotNote','photoPrivacy','clearBtn');
       const photoLinks=document.createElement('p');photoLinks.className='studio-photo-links';
       photoLinks.innerHTML='<a href="privacy.html" target="_blank" rel="noopener noreferrer" aria-label="Photo privacy (opens in a new tab)">Photo privacy ↗</a><a href="help.html#send-a-photo" target="_blank" rel="noopener noreferrer" aria-label="Sending a photo to our team (opens in a new tab)">Sending a photo to our team ↗</a>';
-      $('photoPrivacy').after(photoLinks);
+      const privacyNote=$('photoPrivacy');
+      if(privacyNote)privacyNote.after(photoLinks);else photoPanel.append(photoLinks);
     }
     // the photo credit moves under the case below (web) or stays in this tool (kiosk), see creditBox
     move(photoPanel,'browseLink');
