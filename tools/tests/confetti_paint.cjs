@@ -27,7 +27,7 @@ const ready=p=>p.waitForFunction(()=>window.KPStudioCore?.info().previewReady&&!
  const check=await p.evaluate(async()=>{const im=__kp.state.photoImg;await KPDesignColorways.prepare(im);const looks=KPDesignColorways.choicesFor(im),checks=[];
  for(const look of looks){const src=look.code?im.__kpVariantImages[look.code-1]:im,c=KPDesignColorways.make(im,look.id,1536),ref=document.createElement('canvas');ref.width=c.width;ref.height=c.height;ref.getContext('2d').drawImage(src,0,0,c.width,c.height);checks.push(c.toDataURL()===ref.toDataURL());}
  return {checks,info:KPStudioCore.info(),fit:__kp.state.fitMode,variant:__kp.state.variant};});
- assert(check.checks.every(Boolean),'Artwork must remain edge-to-edge at unchanged geometry');assert.equal(check.info.rim,rim);assert.equal(check.info.total,49.99);assert.equal(check.fit,'fill');
+ assert(check.checks.every(Boolean),'Artwork must remain edge-to-edge at unchanged geometry');assert.equal(check.info.rim,rim);assert.equal(check.info.total,44.99);assert.equal(check.fit,'fill');
  await p.locator('#stageWrap').screenshot({path:out+'/'+engine.name()+'-'+row.file+'-'+rim.split(' ')[0]+'.png'});results.push({engine:engine.name(),file:row.file,rim,fullBleedVariants:check.checks.length});
  }
  console.log('PASS',engine.name(),'all four artwork × both rims × four colorways fill geometry');

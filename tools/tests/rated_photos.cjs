@@ -152,14 +152,14 @@ const shot=async(p,name)=>{await p.evaluate(()=>{const i=document.querySelector(
     const fresh=async()=>{await editorReady(p0);await p0.waitForFunction(()=>__kp.state.photoImg&&!__kp.state.libraryLoading,null,{timeout:30000});await settled(p0);await photosReady(p0);};
     await p0.goto(base+'customizer.html?model='+MODEL+'&design='+DESIGN);await fresh();
     const s0=await at();
-    check(tag+' a new session starts on the frost case with See case shown',s0.ct==='Rated Case'&&s0.rim==='Smoke Frost'&&s0.total==='$49.99'&&s0.radio==='Rated Case'&&s0.head==='iPhone 17 Pro Max · Smoke Frost'&&s0.photos,s0);
+    check(tag+' a new session starts on the frost case with See case shown',s0.ct==='Rated Case'&&s0.rim==='Smoke Frost'&&s0.total==='$44.99'&&s0.radio==='Rated Case'&&s0.head==='iPhone 17 Pro Max · Smoke Frost'&&s0.photos,s0);
     await openViewer(p0);let d=await view(p0);
     check(tag+' new session: the viewer opens on the rim it starts with, with Back to my design',d.sub==='On iPhone 17 Pro Max'&&d.rims.join()==='Smoke Frost*,Clear Frost'&&/^Preview · Smoke Frost( · .+)?$/.test(d.caption)&&/^blob:/.test(d.src)&&d.choose==='Back to my design',d);
     await p0.locator('#ratedGallery [data-rim="Clear Frost"]').click();await shown(p0);d=await view(p0);
     check(tag+' new session: another rim is chosen by its name',d.choose==='Choose Clear Frost'&&/^Preview · Clear Frost( · .+)?$/.test(d.caption)&&/^blob:/.test(d.src),d);
     await p0.locator('#ratedGallery .rg-choose').click();await p0.waitForFunction(()=>KPStudioCore.info().rim==='Clear Frost',null,{timeout:6000}).catch(()=>{});await settled(p0);await settledClose(p0);
     const s1=await at();
-    check(tag+' new session: Choose changes only the rim',!s1.open&&s1.ct==='Rated Case'&&s1.rim==='Clear Frost'&&s1.total==='$49.99'&&s1.head==='iPhone 17 Pro Max · Clear Frost'&&s1.q.join()==='rated,Clear Frost',s1);
+    check(tag+' new session: Choose changes only the rim',!s1.open&&s1.ct==='Rated Case'&&s1.rim==='Clear Frost'&&s1.total==='$44.99'&&s1.head==='iPhone 17 Pro Max · Clear Frost'&&s1.q.join()==='rated,Clear Frost',s1);
     await p0.reload();await fresh();const s2=await at();
     check(tag+' the rim chosen in the viewer survives a reload',s2.ct==='Rated Case'&&s2.rim==='Clear Frost'&&s2.head==='iPhone 17 Pro Max · Clear Frost'&&s2.photos,s2);
     await openViewer(p0);d=await view(p0);
@@ -195,7 +195,7 @@ const shot=async(p,name)=>{await p.evaluate(()=>{const i=document.querySelector(
    await openViewer(page);
    let v=await view(page);
    /* the drop rating is the one published for this blank, always beside the availability line, as on the case card */
-   check(tag+' facts: price, drop rating, availability, design on the back, rims',JSON.stringify(v.facts)===JSON.stringify(['Smoke Frost · $49.99','20 ft drop protection','Confirm availability in store','Your design is printed inside the frosted rim','Frosted rim in Smoke Frost or Clear Frost']),v.facts);
+   check(tag+' facts: price, drop rating, availability, design on the back, rims',JSON.stringify(v.facts)===JSON.stringify(['Smoke Frost · $44.99','20 ft drop protection','Confirm availability in store','Your design is printed inside the frosted rim','Frosted rim in Smoke Frost or Clear Frost']),v.facts);
    check(tag+' opening never changes the case',await page.evaluate(()=>__kp.state.caseType==='MagSafe Clear'&&document.querySelector('#studioCase input[value="MagSafe Clear"]').checked));
    check(tag+' opens on this phone and the first rim, its preview first',v.open&&v.sub==='On iPhone 17 Pro Max'&&v.rims.join()==='Smoke Frost*,Clear Frost'&&/^Preview · Smoke Frost( · .+)?$/.test(v.caption)&&v.count==='1 of 5'&&/^blob:/.test(v.src)&&v.natural===1000&&v.note==='Digital preview with your phone finish and MagSafe backing.'&&v.title==='Frost case photos',v);
    check(tag+' Choose names the rim',v.choose==='Choose Smoke Frost',v.choose);
@@ -262,7 +262,7 @@ const shot=async(p,name)=>{await p.evaluate(()=>{const i=document.querySelector(
    const c1=await page.evaluate(()=>({open:KPRatedGallery.isOpen,ct:__kp.state.caseType,rim:KPStudioCore.info().rim,total:document.getElementById('studioTotal').textContent,
     radio:document.querySelector('#studioCase input[value="Rated Case"]').checked,chip:document.querySelector('#studioRim input[value="Clear Frost"]')?.checked,focus:document.activeElement.id,step:KPEditor.step,head:document.getElementById('studioPhone').textContent}));
    const q1=await page.evaluate(()=>[new URLSearchParams(location.search).get('case'),new URLSearchParams(location.search).get('rim'),!!(history.state&&history.state.kpRatedPhotos)]);
-   check(tag+' Choose sets the frost case, Clear Frost rim and $49.99, then closes',!c1.open&&c1.ct==='Rated Case'&&c1.rim==='Clear Frost'&&c1.total==='$49.99'&&c1.radio&&c1.chip&&c1.head==='iPhone 17 Pro Max · Clear Frost',c1);
+   check(tag+' Choose sets the frost case, Clear Frost rim and $44.99, then closes',!c1.open&&c1.ct==='Rated Case'&&c1.rim==='Clear Frost'&&c1.total==='$44.99'&&c1.radio&&c1.chip&&c1.head==='iPhone 17 Pro Max · Clear Frost',c1);
    check(tag+' the address keeps the case and rim (reload, shared link)',q1[0]==='rated'&&q1[1]==='Clear Frost'&&!q1[2],q1);
    /* Forward steps over the entry the viewer left behind (it has the address from before Choose) */
    const len0=await page.evaluate(()=>history.length);
@@ -362,7 +362,7 @@ const shot=async(p,name)=>{await p.evaluate(()=>{const i=document.querySelector(
      check(tag+' frost only: another rim is chosen by its name',v.choose==='Choose Clear Frost'&&v.caption==='Front and back · Clear Frost',v);
      await page.locator('#ratedGallery .rg-choose').click();await page.waitForFunction(()=>KPStudioCore.info().rim==='Clear Frost',null,{timeout:6000}).catch(()=>{});await settled(page);await settledClose(page);
      const rr=await page.evaluate(()=>({ct:__kp.state.caseType,rim:KPStudioCore.info().rim,total:document.getElementById('studioTotal').textContent,chip:document.querySelector('#studioRim input[value="Clear Frost"]')?.checked,open:KPRatedGallery.isOpen,q:new URLSearchParams(location.search).get('rim')}));
-     check(tag+' frost only: Choose changes the rim, the case and price stay',!rr.open&&rr.ct==='Rated Case'&&rr.rim==='Clear Frost'&&rr.total==='$49.99'&&rr.chip&&rr.q==='Clear Frost',rr);
+     check(tag+' frost only: Choose changes the rim, the case and price stay',!rr.open&&rr.ct==='Rated Case'&&rr.rim==='Clear Frost'&&rr.total==='$44.99'&&rr.chip&&rr.q==='Clear Frost',rr);
      await openViewer(page);v=await view(page);
      check(tag+' frost only: reopens on that rim with Back to my design',v.rims.join()==='Smoke Frost,Clear Frost*'&&v.choose==='Back to my design',v);
      await page.locator('#ratedGallery [data-rim="Smoke Frost"]').click();await page.locator('#ratedGallery .rg-choose').click();await page.waitForFunction(()=>KPStudioCore.info().rim==='Smoke Frost',null,{timeout:6000}).catch(()=>{});await settled(page);await settledClose(page);
@@ -403,7 +403,7 @@ const shot=async(p,name)=>{await p.evaluate(()=>{const i=document.querySelector(
    const rated=()=>page.evaluate(()=>['#studio-phone .studio-help','#studioCase','#studioPhone','#kpToast'].map(s=>document.querySelector(s).textContent).filter(t=>/Rated Case/.test(t)));
    await setModel(page,'iPhone 17');await pickCase(page,'MagSafe Clear');
    await setModel(page,'Motorola moto g power 2026');
-   check(tag+' a Rated only phone says it comes in a frost case',/This phone comes in a frost case\. Your case is now \$49\.99\./.test(await toast()),await toast());
+   check(tag+' a Rated only phone says it comes in a frost case',/This phone comes in a frost case\. Your case is now \$44\.99\./.test(await toast()),await toast());
    check(tag+' the Phone tool, case choice, header and messages never say Rated Case (frost case only)',!(await rated()).length,await rated());
    await openViewer(page);
    await page.locator('#ratedGallery [data-rim="Clear Frost"]').click();await page.locator('#ratedGallery .rg-choose').click();
@@ -416,7 +416,7 @@ const shot=async(p,name)=>{await p.evaluate(()=>{const i=document.querySelector(
    /* a customer on the frost case keeps it, and the rim where the next phone has it */
    await pickCase(page,'Rated Case');await pickRim(page,'Clear Frost');await setModel(page,'Motorola moto g power 2026');await setModel(page,'iPhone 17');
    const fk=await page.evaluate(()=>({ct:__kp.state.caseType,rim:KPStudioCore.info().rim,total:document.getElementById('studioTotal').textContent}));
-   check(tag+' a customer on the frost case keeps it and the rim across a Rated only phone',fk.ct==='Rated Case'&&fk.rim==='Clear Frost'&&fk.total==='$49.99',fk);
+   check(tag+' a customer on the frost case keeps it and the rim across a Rated only phone',fk.ct==='Rated Case'&&fk.rim==='Clear Frost'&&fk.total==='$44.99',fk);
    check(tag+' the Phone tool, case choice, header and messages never say Rated Case (both cases offered)',!(await rated()).length,await rated());
    check(tag+' no page errors',!errors.length,errors);
    await ctx.close();
@@ -436,7 +436,7 @@ const shot=async(p,name)=>{await p.evaluate(()=>{const i=document.querySelector(
     await p2.locator('#ratedGallery .rg-next').click();
     check(tag+' reduced motion: no slide animation',await p2.evaluate(()=>document.querySelector('#ratedGallery .rg-img').getAnimations().length===0));
     await p2.locator('#ratedGallery .rg-choose').click();await p2.waitForFunction(()=>__kp.state.caseType==='Rated Case',null,{timeout:6000}).catch(()=>{});
-    check(tag+' Choose works while photos are offline',oc==='MagSafe Clear'&&await p2.evaluate(()=>__kp.state.caseType==='Rated Case'&&KPStudioCore.info().rim==='Smoke Frost'&&document.getElementById('studioTotal').textContent==='$49.99'));
+    check(tag+' Choose works while photos are offline',oc==='MagSafe Clear'&&await p2.evaluate(()=>__kp.state.caseType==='Rated Case'&&KPStudioCore.info().rim==='Smoke Frost'&&document.getElementById('studioTotal').textContent==='$44.99'));
     check(tag+' no page errors (offline photos)',!e2.length,e2);
     await c2.close();
    }

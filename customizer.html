@@ -34,7 +34,7 @@
 {"@context":"https://schema.org","@type":"Product","name":"Custom Photo Phone Case",
 "brand":{"@type":"Brand","name":"Keepsake Printing Co"},
 "description":"Custom UV-printed phone case — upload a photo or choose from 1,000+ designs, personalized in store.",
-"offers":{"@type":"AggregateOffer","priceCurrency":"USD","lowPrice":"44.99","highPrice":"49.99"}}
+"offers":{"@type":"AggregateOffer","priceCurrency":"USD","lowPrice":"44.99","highPrice":"44.99"}}
 </script>
 <link rel="icon" href="assets/favicon-16.png" sizes="16x16" type="image/png">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Nunito+Sans:wght@400;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -109,7 +109,7 @@ input::placeholder{color:#626269;opacity:1}
 body{background:#FFFBF7}
 h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;letter-spacing:-.01em}
 </style>
-<script src="assets/kp-config.js?v=frost-print-20261201"></script>
+<script src="assets/kp-config.js?v=price-4499-20261202"></script>
 <script src="assets/heic-loader.js"></script>
 <script src="assets/photo-screening.js?v=worker-1"></script>
 <script src="assets/colorway-catalog.js?v=confetti-picker-20261201"></script>
@@ -250,7 +250,7 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
             </button>
             <button type="button" id="ctRated" class="ctCard" data-ct="Rated Case" aria-pressed="false">
               <span class="ctPhoto"><canvas id="ctThumbRated" width="144" height="264" aria-hidden="true"></canvas></span>
-              <strong>Frost case</strong><small id="ctPriceRated">$49.99 · 20 ft drop protection · Confirm availability in store</small>
+              <strong>Frost case</strong><small id="ctPriceRated">$44.99 · 20 ft drop protection · Confirm availability in store</small>
             </button>
           </div>
 
@@ -493,7 +493,7 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
   /* Two case options: MagSafe Clear (every phone with a clear kit, BASE) and the Rated Case (phones whose kit has a .rated
      variant). A kit with ratedOnly has no clear case: the Rated Case is its only option. */
   var CASE_CLEAR = 'MagSafe Clear', CASE_RATED = 'Rated Case';
-  var RATED_PRICE = (window.KP_CONFIG && KP_CONFIG.RATED_PRICE) || 49.99;
+  var RATED_PRICE = (window.KP_CONFIG && KP_CONFIG.RATED_PRICE) || 44.99;
   function basePrice(){ return state.caseType===CASE_RATED ? RATED_PRICE : (state.caseType==='Tough Magnetic' ? TOUGH_PRICE : BASE); }
   function orderPricing(){
     var base=basePrice(),addons=addonDefs.reduce(function(t,a){return t+(state.addons[a.key]?a.price:0);},0);

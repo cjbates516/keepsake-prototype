@@ -32,7 +32,7 @@ const ratedNotApproved=model=>'The '+model+' frost print template has not been a
 const STAFF_RATED=ratedNotApproved('iPhone 17 Pro Max');
 const STAFF_PAUSED='Frost print downloads are currently paused. Check with Corey.';
 const FALLBACK='A frost case is not available for iPhone 13 mini yet. Showing the clear case.';
-const FORCED='This phone comes in a frost case. Your case is now $49.99.';
+const FORCED='This phone comes in a frost case. Your case is now $44.99.';
 /* the pick code line of the counter card, e.g. "Pick code · 17PM-SCN-131-G-S1-P1-FS" */
 const CODE=new RegExp('^Pick code \u00b7 [A-Z0-9]+-[A-Z]+-[0-9]{3}(?:-C[0-9])?(-G)?-S([0-9])-P([0-9])(-F[SC])?$');
 const codeOf=card=>{const m=CODE.exec(((card&&card.code)||'').split('\n')[0]);return m?{glass:!!m[1],store:+m[2],finish:+m[3],rim:m[4]||''}:null;};
@@ -123,8 +123,8 @@ async function closeReview(p){await p.locator('#reviewEditDesign').click();await
    for(const q of ['','&case=rated']){
     await page.goto(base+'customizer.html?model='+MODEL+'&design='+DESIGN+q);await loaded();
     const f0=await start(),u=new URLSearchParams(f0.url);
-    check(tag+' '+(q||'a new customer session')+' starts on frost: rim, $49.99, header, checked card',f0.ct===RATED&&f0.rim==='Smoke Frost'&&f0.total==='$49.99'&&f0.price==='$49.99'&&f0.head==='iPhone 17 Pro Max · Smoke Frost'&&f0.checked===RATED,f0);
-    check(tag+' '+(q||'a new customer session')+': the case card reads the rim name and price',f0.labels.join('|')==='Clear case · $44.99 / Your phone shows through|Smoke Frost · $49.99 / '+DROP,f0.labels);
+    check(tag+' '+(q||'a new customer session')+' starts on frost: rim, $44.99, header, checked card',f0.ct===RATED&&f0.rim==='Smoke Frost'&&f0.total==='$44.99'&&f0.price==='$44.99'&&f0.head==='iPhone 17 Pro Max · Smoke Frost'&&f0.checked===RATED,f0);
+    check(tag+' '+(q||'a new customer session')+': the case card reads the rim name and price',f0.labels.join('|')==='Clear case · $44.99 / Your phone shows through|Smoke Frost · $44.99 / '+DROP,f0.labels);
     check(tag+' '+(q||'a new customer session')+': the address says case=rated and its rim',u.get('case')==='rated'&&u.get('rim')==='Smoke Frost',f0.url);
    }
    await page.goto(base+'customizer.html?model='+MODEL+'&design='+DESIGN+'&style=hybrid');await loaded();
@@ -138,11 +138,11 @@ async function closeReview(p){await p.locator('#reviewEditDesign').click();await
      rim:document.getElementById('studioRim').hidden,total:document.getElementById('studioTotal').textContent,head:document.getElementById('studioPhone').textContent,
      ld:JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent).offers};});
    check(tag+' case choice in the Phone tool for a supported phone',!c0.hidden&&c0.inTool&&c0.checked===CLEAR&&c0.rim,c0);
-   check(tag+' case labels and prices',c0.labels.join('|')==='Clear case · $44.99 / Your phone shows through|Frost case · $49.99 / '+DROP,c0.labels);
+   check(tag+' case labels and prices',c0.labels.join('|')==='Clear case · $44.99 / Your phone shows through|Frost case · $44.99 / '+DROP,c0.labels);
    check(tag+' clear total $44.99 and header',c0.total==='$44.99'&&c0.head==='iPhone 17 Pro Max · Clear case',c0);
    {const u=new URLSearchParams(await page.evaluate(()=>location.search));check(tag+' case=clear link: the address keeps case=clear and has no rim',u.get('case')==='clear'&&!u.has('rim'),u.toString());}
    check(tag+' case=clear link never loads a Rated photo for the stage',!net.some(u=>/\/assets\/cases\/rated-iph17pmx-/.test(u)),net.filter(u=>/rated-iph/.test(u)));
-   check(tag+' JSON-LD offers 44.99 to 49.99',c0.ld.lowPrice==='44.99'&&c0.ld.highPrice==='49.99',c0.ld);
+   check(tag+' JSON-LD offers 44.99 to 44.99',c0.ld.lowPrice==='44.99'&&c0.ld.highPrice==='44.99',c0.ld);
    check(tag+' changed scripts load with a release version (mask geometry, config, editor, staff print)',['mask-geometry.js?v=','kp-config.js?v=','design-editor.js?v=','design-editor.css?v=','staff-print.js?v=','personal-studio.css?v='].every(f=>net.some(u=>u.includes('/assets/'+f))),net.filter(u=>/mask-geometry|kp-config|design-editor|staff-print|personal-studio/.test(u)));
    check(tag+' Phone tool copy names both cases on a Rated phone',await page.evaluate(()=>document.querySelector('#studio-phone .studio-help').textContent==='Choose your phone model, finish and case. The preview updates to show your choices.'));
    if(phone){
@@ -159,7 +159,7 @@ async function closeReview(p){await p.locator('#reviewEditDesign').click();await
      chips:[...document.querySelectorAll('#studioRim input')].map(i=>i.value+(i.checked?'*':'')),rimHidden:document.getElementById('studioRim').hidden};});
    check(tag+' Rated swaps the case photo: dark Smoke Frost rim where the clear case was',lum(r1.rim)<110&&Math.abs(lum(r1.rim)-lum(clearRim))>40&&net.some(u=>u.includes('/assets/cases/rated-iph17pmx-smoke.webp')),{rated:r1.rim,clear:clearRim});
    check(tag+' Rated loads its panel mask and light map',net.some(u=>u.includes('/assets/masks/view-rated-iph17pmx.png'))&&net.some(u=>u.includes('/assets/cases/rated-light.jpg')));
-   check(tag+' Rated total $49.99, header and rim chips',r1.total==='$49.99'&&r1.head==='iPhone 17 Pro Max · Smoke Frost'&&!r1.rimHidden&&r1.chips.join()==='Smoke Frost*,Clear Frost',r1);
+   check(tag+' Rated total $44.99, header and rim chips',r1.total==='$44.99'&&r1.head==='iPhone 17 Pro Max · Smoke Frost'&&!r1.rimHidden&&r1.chips.join()==='Smoke Frost*,Clear Frost',r1);
    await tool(page,'phone');
    const lab=await page.evaluate(()=>{const l=document.getElementById('studioRimLabel'),r=l.getBoundingClientRect();return {text:l.textContent,shown:r.width>0&&r.height>0&&getComputedStyle(l).visibility!=='hidden',by:document.getElementById('studioRim').getAttribute('aria-labelledby')};});
    check(tag+' rim chips carry a visible Rim color label that names the group',lab.text==='Rim color'&&lab.shown&&lab.by==='studioRimLabel',lab);
@@ -187,13 +187,13 @@ async function closeReview(p){await p.locator('#reviewEditDesign').click();await
    check(tag+' Preview lists the phone and the frost rim',rowOf(pv,'Phone')==='iPhone 17 Pro Max · Silver'&&rowOf(pv,'Case')==='Smoke Frost',pv);
    await page.locator('#studioNext').click();await page.waitForFunction(()=>KPEditor.step==='setup');
    await page.locator('#addons .adn[data-k="screen"]').click();
-   check(tag+' Rated + glass total $69.98',await page.locator('#studioTotal').textContent()==='$69.98');
+   check(tag+' Rated + glass total $64.98',await page.locator('#studioTotal').textContent()==='$64.98');
    const rv=await openReview(page);
-   check(tag+' review: Case row, phone row and total (Rated + glass)',rowOf(rv.rows,'Case')==='Rated Case · Smoke Frost'&&rowOf(rv.rows,'Phone')==='iPhone 17 Pro Max · Silver'&&rowOf(rv.rows,'Estimated total before tax')==='$69.98'&&rv.total==='$69.98',rv.rows);
+   check(tag+' review: Case row, phone row and total (Rated + glass)',rowOf(rv.rows,'Case')==='Rated Case · Smoke Frost'&&rowOf(rv.rows,'Phone')==='iPhone 17 Pro Max · Silver'&&rowOf(rv.rows,'Estimated total before tax')==='$64.98'&&rv.total==='$64.98',rv.rows);
    /* the team instruction rides on the card; the customer's overview names the rim and has no staff wording and no amber note
       when nothing is wrong (UX-7) */
-   check(tag+' review overview: Smoke Frost · $49.99, the rim, no staff wording, no amber note',rv.items.includes('Smoke Frost · $49.99')&&!rv.items.some(t=>/Rated Case/.test(t))&&rv.overview.includes('iPhone 17 Pro Max · Silver · Smoke Frost rim')&&!rv.overview.some(t=>/Rated Case/.test(t))&&!rv.notes.length,{items:rv.items,notes:rv.notes,overview:rv.overview});
-   check(tag+' counter card: Case row, total and the blank instruction',!!rv.card&&rowOf(rv.card.rows,'Case')==='Rated Case · Smoke Frost'&&rowOf(rv.card.rows,'Estimated total before tax')==='$69.98'&&rv.card.code.split('\n').includes('Use a Rated Case blank in Smoke Frost.'),rv.card);
+   check(tag+' review overview: Smoke Frost · $44.99, the rim, no staff wording, no amber note',rv.items.includes('Smoke Frost · $44.99')&&!rv.items.some(t=>/Rated Case/.test(t))&&rv.overview.includes('iPhone 17 Pro Max · Silver · Smoke Frost rim')&&!rv.overview.some(t=>/Rated Case/.test(t))&&!rv.notes.length,{items:rv.items,notes:rv.notes,overview:rv.overview});
+   check(tag+' counter card: Case row, total and the blank instruction',!!rv.card&&rowOf(rv.card.rows,'Case')==='Rated Case · Smoke Frost'&&rowOf(rv.card.rows,'Estimated total before tax')==='$64.98'&&rv.card.code.split('\n').includes('Use a Rated Case blank in Smoke Frost.'),rv.card);
    {const k=codeOf(rv.card);check(tag+' pick code: glass, store, Silver is finish 1, Smoke Frost rim (-G -S1 -P1 -FS)',!!k&&k.glass&&k.store===1&&k.finish===1&&k.rim==='-FS',rv.card&&rv.card.code);}
    await shot(page,engine+'-'+width+'-rated-review');
    /* 5. back to the clear case: prices follow */
@@ -209,7 +209,7 @@ async function closeReview(p){await p.locator('#reviewEditDesign').click();await
    await pickCase(page,RATED);await pickRim(page,'Clear Frost');
    if(phone)await tool(page,'phone');await page.locator('#colorSwatches .sw[data-n="Deep Blue"]').evaluate(e=>e.click());await settled(page);if(phone)await done(page);
    const rd=await openReview(page),kd=codeOf(rd.card);
-   check(tag+' Clear Frost and Deep Blue: -P3 and -FC on the code, rows and overview agree',!!kd&&kd.finish===3&&kd.rim==='-FC'&&rowOf(rd.rows,'Phone')==='iPhone 17 Pro Max · Deep Blue'&&rowOf(rd.rows,'Case')==='Rated Case · Clear Frost'&&rd.items.includes('Clear Frost · $49.99')&&rd.overview.includes('iPhone 17 Pro Max · Deep Blue · Clear Frost rim')&&rd.card.code.split('\n').includes('Use a Rated Case blank in Clear Frost.'),rd);
+   check(tag+' Clear Frost and Deep Blue: -P3 and -FC on the code, rows and overview agree',!!kd&&kd.finish===3&&kd.rim==='-FC'&&rowOf(rd.rows,'Phone')==='iPhone 17 Pro Max · Deep Blue'&&rowOf(rd.rows,'Case')==='Rated Case · Clear Frost'&&rd.items.includes('Clear Frost · $44.99')&&rd.overview.includes('iPhone 17 Pro Max · Deep Blue · Clear Frost rim')&&rd.card.code.split('\n').includes('Use a Rated Case blank in Clear Frost.'),rd);
    await closeReview(page);
    /* 6. design clipped to the Rated panel (solid red customer photo) */
    await page.goto(base+'customizer.html?model='+MODEL+'&case=clear');await editorReady(page);await settled(page);
@@ -271,7 +271,7 @@ async function closeReview(p){await p.locator('#reviewEditDesign').click();await
    await pickCase(page,RATED);
    check(tag+' partial collage on frost: customer flow is not blocked, staff print waits on the Rated Case first',await page.evaluate(([p,s])=>__kp.printIssue()===''&&!document.getElementById('studioNext').disabled&&__kp.staffPrintIssue()===s&&KPStudioCore.info().partial===p,[PARTIAL,STAFF_RATED]),await page.evaluate(()=>[__kp.printIssue(),__kp.staffPrintIssue(),KPStudioCore.info().partial]));
    const rq=await openReview(page);
-   check(tag+' partial collage on frost: the empty spots are on the review, the spots and the blank on the card',rq.notes.includes(PARTIAL)&&rowOf(rq.rows,'Photo spots')===PARTIAL&&rq.total==='$49.99'&&!!rq.card&&['Use a Rated Case blank in Smoke Frost.',PARTIAL].every(t=>rq.card.code.split('\n').includes(t)),{notes:rq.notes,card:rq.card&&rq.card.code});
+   check(tag+' partial collage on frost: the empty spots are on the review, the spots and the blank on the card',rq.notes.includes(PARTIAL)&&rowOf(rq.rows,'Photo spots')===PARTIAL&&rq.total==='$44.99'&&!!rq.card&&['Use a Rated Case blank in Smoke Frost.',PARTIAL].every(t=>rq.card.code.split('\n').includes(t)),{notes:rq.notes,card:rq.card&&rq.card.code});
    await closeReview(page);
    /* 11. purge (Start over, next customer) returns to the clear case */
    await page.goto(base+'customizer.html?model='+MODEL+'&design='+DESIGN);await editorReady(page);await settled(page);
@@ -303,12 +303,12 @@ async function closeReview(p){await p.locator('#reviewEditDesign').click();await
   {
    const ctx=await browser.newContext({serviceWorkers:'block',viewport:{width:1024,height:768}});const page=await ctx.newPage();const errors=[];await hooked(page,errors);
    await page.goto(base+'customizer.html?kiosk=1&store='+encodeURIComponent(STORE)+'&model='+MODEL+'&design='+DESIGN);await editorReady(page);await settled(page);
-   check(engine+' kiosk editor without a case starts on frost too',await page.evaluate(()=>KPStudioCore.info().caseType==='Rated Case'&&document.getElementById('studioTotal').textContent==='$49.99'));
+   check(engine+' kiosk editor without a case starts on frost too',await page.evaluate(()=>KPStudioCore.info().caseType==='Rated Case'&&document.getElementById('studioTotal').textContent==='$44.99'));
    await page.goto(base+'customizer.html?kiosk=1&store='+encodeURIComponent(STORE)+'&model='+MODEL+'&design='+DESIGN+'&case=clear');await editorReady(page);await settled(page);
    check(engine+' kiosk editor from a clear phone (case=clear) is clear at $44.99',await page.evaluate(()=>KPStudioCore.info().caseType==='MagSafe Clear'&&document.getElementById('studioTotal').textContent==='$44.99'));
    check(engine+' kiosk editor shows the case choice',await page.evaluate(()=>!document.getElementById('studioCase').hidden&&document.body.classList.contains('studio-kiosk')));
    await pickCase(page,RATED);
-   check(engine+' kiosk Rated total',await page.locator('#studioTotal').textContent()==='$49.99');
+   check(engine+' kiosk Rated total',await page.locator('#studioTotal').textContent()==='$44.99');
    await page.goto(base+'customizer.html?model=iphone-13-mini&design='+DESIGN);await editorReady(page);await settled(page);
    check(engine+' 13 mini: a customer who starts there gets the clear case with the toast',await page.evaluate(t=>__kp.state.caseType==='MagSafe Clear'&&document.getElementById('kpToast')?.textContent===t&&new URLSearchParams(location.search).get('case')==='clear'&&!new URLSearchParams(location.search).has('rim'),FALLBACK),await page.evaluate(()=>location.search));
    check(engine+' 13 mini: no Rated option',await page.evaluate(()=>document.getElementById('studioCase').hidden&&!KPStudioCore.info().ratedAvailable));
@@ -323,15 +323,15 @@ async function closeReview(p){await p.locator('#reviewEditDesign').click();await
    await page.goto(base+'customizer.html?staff=1&model='+MODEL+'&design='+DESIGN);
    await page.waitForFunction(()=>window.__kp&&__kp.state.photoImg&&!__kp.state.libraryLoading&&!__kp.printIssue(),null,{timeout:20000});await page.waitForTimeout(700);
    const s0=await page.evaluate(()=>({row:getComputedStyle(document.getElementById('ctRow')).display,cards:[...document.querySelectorAll('#ctRow .ctCard')].map(c=>c.querySelector('strong').textContent+' '+c.querySelector('small').textContent),case:document.getElementById('spCase').textContent,dl:document.getElementById('spDownload').disabled}));
-   check(tag+' case cards show for a Rated phone',s0.row==='grid'&&s0.cards[0]==='MagSafe Clear $44.99'&&s0.cards[1]==='Frost case $49.99 · '+DROP&&s0.case===CLEAR&&!s0.dl,s0);
+   check(tag+' case cards show for a Rated phone',s0.row==='grid'&&s0.cards[0]==='MagSafe Clear $44.99'&&s0.cards[1]==='Frost case $44.99 · '+DROP&&s0.case===CLEAR&&!s0.dl,s0);
    check(tag+' a staff link without a case stays clear',await page.evaluate(()=>__kp.state.caseType==='MagSafe Clear'));
    await page.locator('#ctRated').click();await page.waitForFunction(()=>__kp.state.caseType==='Rated Case');await page.waitForTimeout(900);
    const s1=await page.evaluate(()=>({status:document.getElementById('spStatus').textContent,dl:document.getElementById('spDownload').disabled,case:document.getElementById('spCase').textContent,sub:document.getElementById('spSubtotal').textContent,
     sw:[...document.querySelectorAll('#colorSwatches button')].map(b=>b.title).join(),label:document.getElementById('finishLabel').textContent,bundle:document.getElementById('bundleTotal').textContent,pressed:document.getElementById('ctRated').getAttribute('aria-pressed')}));
    check(tag+' Rated: download blocked with the message',s1.dl&&s1.status===STAFF_RATED,s1);
-   check(tag+' Rated: Case row, $49.99, phone finishes stay, bundle copy',s1.case==='Rated Case · Smoke Frost'&&s1.sub==='$49.99'&&s1.sw==='Silver,Cosmic Orange,Deep Blue'&&s1.label==='Phone finish'&&s1.bundle==='$69.98'&&s1.pressed==='true',s1);
+   check(tag+' Rated: Case row, $44.99, phone finishes stay, bundle copy',s1.case==='Rated Case · Smoke Frost'&&s1.sub==='$44.99'&&s1.sw==='Silver,Cosmic Orange,Deep Blue'&&s1.label==='Phone finish'&&s1.bundle==='$64.98'&&s1.pressed==='true',s1);
    await page.locator('#spGlass').check();await page.waitForTimeout(700);
-   check(tag+' Rated + glass subtotal $69.98',await page.locator('#spSubtotal').textContent()==='$69.98');
+   check(tag+' Rated + glass subtotal $64.98',await page.locator('#spSubtotal').textContent()==='$64.98');
    await page.evaluate(()=>KPStudioCore.setRim('Clear Frost'));await page.waitForTimeout(700);
    check(tag+' rim choice updates the Case row',await page.locator('#spCase').textContent()==='Rated Case · Clear Frost');
    check(tag+' staff export link is gated too',await page.evaluate(()=>{let called=false;const r=__kp.buildPrint(()=>{called=true;},{staff:true});return r===false&&!called;}));
@@ -388,7 +388,7 @@ async function closeReview(p){await p.locator('#reviewEditDesign').click();await
    check(tag+' Rated Case and rim are written to the address',q1.get('case')==='rated'&&q1.get('rim')==='Clear Frost'&&q1.get('glass')==='1',q1.toString());
    await page.reload();await libReady();
    const a=await page.evaluate(()=>({ct:__kp.state.caseType,rim:KPStudioCore.info().rim,total:document.getElementById('studioTotal').textContent,checked:document.querySelector('#studioCase input:checked')?.value}));
-   check(tag+' reload keeps the Rated Case, its rim and the price ($69.98 with glass)',a.ct===RATED&&a.rim==='Clear Frost'&&a.total==='$69.98'&&a.checked===RATED,a);
+   check(tag+' reload keeps the Rated Case, its rim and the price ($64.98 with glass)',a.ct===RATED&&a.rim==='Clear Frost'&&a.total==='$64.98'&&a.checked===RATED,a);
    await pickCase(page,CLEAR);
    const q2=new URL(await page.evaluate(()=>location.href)).searchParams;
    check(tag+' the clear case says case=clear and drops the rim from the address',q2.get('case')==='clear'&&!q2.has('rim'),q2.toString());
@@ -404,7 +404,7 @@ async function closeReview(p){await p.locator('#reviewEditDesign').click();await
    check(tag+' a Rated link for a phone without it opens the clear case with the toast',b.ct===CLEAR&&b.toast===FALLBACK&&/[?&]case=clear(&|$)/.test(b.url)&&!/[?&]rim=/.test(b.url),b);
    await page.goto(base+'customizer.html?model=iphone-14-plus&design='+DESIGN+'&case=rated&rim=Smoke+Frost');await libReady();
    const c=await page.evaluate(()=>({ct:__kp.state.caseType,rim:KPStudioCore.info().rim,url:location.search,total:document.getElementById('studioTotal').textContent}));
-   check(tag+' a rim this phone does not come in falls back to its own rim',c.ct===RATED&&c.rim==='Clear Frost'&&/[?&]case=rated(&|$)/.test(c.url)&&/[?&]rim=Clear(\+|%20)Frost/.test(c.url)&&c.total==='$49.99',c);
+   check(tag+' a rim this phone does not come in falls back to its own rim',c.ct===RATED&&c.rim==='Clear Frost'&&/[?&]case=rated(&|$)/.test(c.url)&&/[?&]rim=Clear(\+|%20)Frost/.test(c.url)&&c.total==='$44.99',c);
    /* the toast inside the Phone sheet never covers the brand and model selects (UX-8) */
    await tool(page,'phone');await page.locator('#modelSel').selectOption('iPhone 13 mini');await page.waitForFunction(()=>__kp.state.caseType==='MagSafe Clear');await page.waitForTimeout(300);
    const ts=await page.evaluate(()=>{const t=document.getElementById('kpToast'),r=t.getBoundingClientRect(),hit=s=>{const b=document.getElementById(s).getBoundingClientRect();return !(r.right<=b.left||r.left>=b.right||r.bottom<=b.top||r.top>=b.bottom);};
@@ -516,12 +516,12 @@ async function closeReview(p){await p.locator('#reviewEditDesign').click();await
    const clearToast=p=>p.evaluate(()=>{const t=document.getElementById('kpToast');if(t)t.textContent='';});
    for(const [slug,want] of [['pixel-10','Google Pixel 10'],['google-pixel-11-pro-xl','Google Pixel 11 Pro XL'],['moto-g-2026','Motorola moto g 2026'],['motorola-moto-g-stylus-2026','Motorola moto g stylus 2026'],['galaxy-s25-ultra','Samsung Galaxy S25 Ultra'],['iphone-16e','iPhone 16e'],['iphone-duo','iPhone Duo']]){
     for(const q of ['','&case=clear']){const p=await open('model='+slug+q),s=await st(p);
-     check(tag+' ?model='+slug+q+' opens '+want+' in the Rated Case with no toast',s.m===want&&s.ct===RATED&&s.total===49.99&&!s.toast&&!p.errs.length,[s,p.errs]);await p.close();}
+     check(tag+' ?model='+slug+q+' opens '+want+' in the Rated Case with no toast',s.m===want&&s.ct===RATED&&s.total===44.99&&!s.toast&&!p.errs.length,[s,p.errs]);await p.close();}
    }
    let p=await open('model='+MODEL+'&case=clear&finish=Cosmic%20Orange&design='+DESIGN),s;
    check(tag+' a clear phone never loads the Rated only masks',!p.net.some(u=>u.includes('mask-geometry-rated')));
    await setModel(p,'Google Pixel 10');s=await st(p);
-   check(tag+' clear on iPhone, then a Pixel: Rated Case with a price toast',s.ct===RATED&&s.total===49.99&&s.toast===FORCED&&!s.issue,s);
+   check(tag+' clear on iPhone, then a Pixel: Rated Case with a price toast',s.ct===RATED&&s.total===44.99&&s.toast===FORCED&&!s.issue,s);
    check(tag+' Pixel: one full width case card, no finish, drop and availability copy',!s.clear&&s.full&&s.legend==='Your case'&&s.finish===''&&s.sw==='none'&&s.small===DROP&&s.card==='Clear Frost',s);
    /* customer wording: Rated Case stays inside See photos, checkout and the staff pages */
    check(tag+' Pixel: the Phone tool help names the frost case, not the Rated Case',/^Choose your phone model( and rim color)?\. This phone comes in a frost case\.$/.test(s.help)&&!/Rated/.test(s.help),s.help);
@@ -539,7 +539,7 @@ async function closeReview(p){await p.locator('#reviewEditDesign').click();await
    p=await open('model='+MODEL+'&design='+DESIGN);await setModel(p,'Google Pixel 10');s=await st(p);
    check(tag+' frost session, then a Pixel: no toast, the address says case=rated',s.ct===RATED&&!s.toast&&/[?&]case=rated(&|$)/.test(s.url)&&/rim=Clear/.test(s.url),s);
    await p.reload();await editorReady(p);await p.waitForFunction(()=>!__kp.state.libraryLoading);await settled(p);await setModel(p,'iPhone 17 Pro Max');s=await st(p);
-   check(tag+' frost session: frost stays after the Pixel (and a reload), no clear case message',s.ct===RATED&&s.total===49.99&&!s.toast&&/[?&]case=rated(&|$)/.test(s.url),s);
+   check(tag+' frost session: frost stays after the Pixel (and a reload), no clear case message',s.ct===RATED&&s.total===44.99&&!s.toast&&/[?&]case=rated(&|$)/.test(s.url),s);
    check(tag+' frost session no console errors',!p.errs.length,p.errs);await p.close();
    p=await open('model=moto-g-2025&design='+DESIGN);s=await st(p);
    check(tag+' a Rated only phone with two rims: the Phone tool help names the rim and the frost case',s.help==='Choose your phone model and rim color. This phone comes in a frost case.',s.help);await p.close();
@@ -561,7 +561,7 @@ async function closeReview(p){await p.locator('#reviewEditDesign').click();await
    await setModel(p,'iPhone Duo');s=await st(p);
    const du=await p.evaluate(()=>({glass:__kp.state.addons.screen,offered:!!document.querySelector('#addons [data-k=screen]'),layout:__kp.state.layout,chips:document.getElementById('layoutChipsWrap').hidden,wait:document.getElementById('studioLayoutsWait').textContent,waitHidden:document.getElementById('studioLayoutsWait').hidden}));
    check(tag+' iPhone Duo: availability line only, no drop claim',s.small==='Confirm availability in store',s);
-   check(tag+' iPhone Duo: no tempered glass, no layouts, and the toast says so',!du.glass&&!du.offered&&!du.layout&&du.chips&&!du.waitHidden&&du.wait==='Layouts do not fit this phone. Add one photo.'&&s.total===49.99&&s.toast===FORCED+' Tempered glass is not available for iPhone Duo, so it was removed. Layouts do not fit iPhone Duo. Your photos are saved for another phone.',[du,s]);
+   check(tag+' iPhone Duo: no tempered glass, no layouts, and the toast says so',!du.glass&&!du.offered&&!du.layout&&du.chips&&!du.waitHidden&&du.wait==='Layouts do not fit this phone. Add one photo.'&&s.total===44.99&&s.toast===FORCED+' Tempered glass is not available for iPhone Duo, so it was removed. Layouts do not fit iPhone Duo. Your photos are saved for another phone.',[du,s]);
    await setModel(p,'iPhone 17 Pro Max');check(tag+' glass and layouts are offered again on the next phone',await p.evaluate(()=>!!document.querySelector('#addons [data-k=screen]')&&!document.getElementById('layoutChipsWrap').hidden));
    check(tag+' Duo no console errors',!p.errs.length,p.errs);await p.close();
    /* Galaxy S24 Ultra: built, but listed as coming soon (COMING_SOON, so turning it on needs no edit here) */
@@ -582,7 +582,7 @@ async function closeReview(p){await p.locator('#reviewEditDesign').click();await
    check(tag+' the editor shows the design title',await p.waitForFunction(()=>document.querySelector('#studioProduct h1').textContent.startsWith('New York'),null,{timeout:8000}).then(()=>true,()=>false));
    const rv=await openReview(p);
    check(tag+' review rows: design title, phone without a finish, Rated Case',/^New York/.test(rowOf(rv.rows,'Design'))&&rowOf(rv.rows,'Phone')==='Google Pixel 10'&&rowOf(rv.rows,'Case')==='Rated Case · Clear Frost',rv.rows);
-   check(tag+' review overview and card: rim, blank, no guessed pick code',rv.overview.includes('Google Pixel 10 · Clear Frost rim')&&!rv.overview.some(t=>/Rated Case/.test(t))&&!!rv.card&&rv.card.code==='Ask the team to match this preview.\nUse a Rated Case blank in Clear Frost.'&&rv.total==='$49.99',rv);
+   check(tag+' review overview and card: rim, blank, no guessed pick code',rv.overview.includes('Google Pixel 10 · Clear Frost rim')&&!rv.overview.some(t=>/Rated Case/.test(t))&&!!rv.card&&rv.card.code==='Ask the team to match this preview.\nUse a Rated Case blank in Clear Frost.'&&rv.total==='$44.99',rv);
    check(tag+' purge leaves nothing printable behind',await p.evaluate(()=>{KPStudioCore.purge();return __kp.state.caseType==='MagSafe Clear'&&!__kp.state.ratedForced;}));
    check(tag+' review no console errors',!p.errs.length,p.errs);await p.close();
    p=await open('kiosk=1&store='+encodeURIComponent(STORE)+'&model=pixel-10&design='+DESIGN);
@@ -602,7 +602,7 @@ async function closeReview(p){await p.locator('#reviewEditDesign').click();await
    await p.waitForFunction(()=>window.__kp&&__kp.state.photoImg&&!__kp.state.libraryLoading&&!__kp.printIssue(),null,{timeout:20000});await p.waitForTimeout(1200);
    const sr=await p.evaluate(()=>({row:getComputedStyle(document.getElementById('ctRow')).display,clear:getComputedStyle(document.getElementById('ctClear')).display,price:document.getElementById('ctPriceRated').textContent,status:document.getElementById('spStatus').textContent,dl:document.getElementById('spDownload').disabled,c:document.getElementById('spCase').textContent,
     thumb:(()=>{const c=document.getElementById('ctThumbRated'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i])n++;return n;})()}));
-   check(tag+' staff rail: one card with its photo, download blocked',sr.row==='grid'&&sr.clear==='none'&&sr.dl&&sr.status===ratedNotApproved('Pixel 10')&&sr.c==='Rated Case · Clear Frost'&&sr.thumb>1000&&sr.price==='$49.99 · '+DROP,sr);
+   check(tag+' staff rail: one card with its photo, download blocked',sr.row==='grid'&&sr.clear==='none'&&sr.dl&&sr.status===ratedNotApproved('Pixel 10')&&sr.c==='Rated Case · Clear Frost'&&sr.thumb>1000&&sr.price==='$44.99 · '+DROP,sr);
    await p.evaluate(()=>__kp.resetCase());await p.waitForTimeout(600);
    check(tag+' staff Next customer on a Rated only phone stays Rated and blocked',await p.evaluate(()=>__kp.state.caseType==='Rated Case'&&__kp.state.ratedForced&&__kp.staffPrintIssue()==='The Pixel 10 frost print template has not been approved for download. Check with Corey.')&&!se.length,se);
    await p.close();await ctx.close();
@@ -637,7 +637,7 @@ async function closeReview(p){await p.locator('#reviewEditDesign').click();await
    /* a link that opens on a Rated only phone: as the gallery sends it (case=rated and its rim) the customer stays on frost;
       with case=clear (a customer who had the clear case) the clear case is still the customer's */
    p=await open('design='+DESIGN+'&model=pixel-10&case=rated&rim=Clear+Frost');await setModel(p,'iPhone 17');
-   check(tag+' a Rated only phone from a gallery link: the next phone stays on frost at $49.99 with no message',await p.evaluate(()=>KPStudioCore.info().caseType==='Rated Case'&&KPStudioCore.info().total===49.99&&/[?&]case=rated(&|$)/.test(location.search))&&await toast(p)==='',[await p.evaluate(()=>location.search),await toast(p)]);
+   check(tag+' a Rated only phone from a gallery link: the next phone stays on frost at $44.99 with no message',await p.evaluate(()=>KPStudioCore.info().caseType==='Rated Case'&&KPStudioCore.info().total===44.99&&/[?&]case=rated(&|$)/.test(location.search))&&await toast(p)==='',[await p.evaluate(()=>location.search),await toast(p)]);
    await p.close();
    p=await open('design='+DESIGN+'&model=pixel-10&case=clear&rim=Clear+Frost');await setModel(p,'iPhone 17');
    check(tag+' a Rated only phone from a case=clear link: the next phone is clear at $44.99 and says so',await p.evaluate(()=>KPStudioCore.info().caseType==='MagSafe Clear'&&KPStudioCore.info().total===44.99&&/[?&]case=clear(&|$)/.test(location.search))&&await toast(p)===AGAIN,[await p.evaluate(()=>location.search),await toast(p)]);
@@ -665,7 +665,7 @@ async function closeReview(p){await p.locator('#reviewEditDesign').click();await
    await p.close();
    /* setup links: the link's case is its own, not the first phone's */
    p=await open('model=pixel-10&setup='+encodeURIComponent(JSON.stringify({m:'iPhone 17 Pro',ct:'Rated Case',cal:{dx:0,dy:0,s:1,cdx:0,cdy:0,cs:1},ph:{px:0,py:0,sc:1,rot:0,f:'none',v:'original'},d:DESIGN})));
-   check(tag+' a setup link keeps its Rated Case after a Rated only phone',await p.waitForFunction(()=>__kp.state.model==='iPhone 17 Pro'&&KPStudioCore.info().caseType==='Rated Case'&&KPStudioCore.info().total===49.99,null,{timeout:8000}).then(()=>true,()=>false));await p.close();
+   check(tag+' a setup link keeps its Rated Case after a Rated only phone',await p.waitForFunction(()=>__kp.state.model==='iPhone 17 Pro'&&KPStudioCore.info().caseType==='Rated Case'&&KPStudioCore.info().total===44.99,null,{timeout:8000}).then(()=>true,()=>false));await p.close();
    p=await open('model=pixel-10&setup='+encodeURIComponent(JSON.stringify({m:'iPhone 17 Pro',ct:'MagSafe Clear',cal:{dx:0,dy:0,s:1,cdx:0,cdy:0,cs:1},ph:{px:0,py:0,sc:1,rot:0,f:'none',v:'original'},d:DESIGN})));
    check(tag+' a setup link keeps its clear case in a session that starts on frost',await p.waitForFunction(()=>__kp.state.model==='iPhone 17 Pro'&&KPStudioCore.info().caseType==='MagSafe Clear'&&KPStudioCore.info().total===44.99,null,{timeout:8000}).then(()=>true,()=>false));await p.close();
    /* a phone with no case yet has no clear case to show */
@@ -706,7 +706,7 @@ async function closeReview(p){await p.locator('#reviewEditDesign').click();await
    check(tag+' 390 the message is clear of the sheet title and Done',top[1]<=Math.min(top[2],top[4])+1||top[0]>=Math.max(top[3],top[5])-1,top);
    await setModel(p,'Google Pixel 10');await done(p);await p.waitForTimeout(400);
    check(tag+' 390 the address after Done names the Pixel',/[?&]model=pixel-10(&|$)/.test(await p.evaluate(()=>location.search)),await p.evaluate(()=>location.search));
-   await p.reload();await editorReady(p);check(tag+' 390 a reload keeps it',await p.evaluate(()=>__kp.state.model==='Google Pixel 10'&&KPStudioCore.info().total===49.99));
+   await p.reload();await editorReady(p);check(tag+' 390 a reload keeps it',await p.evaluate(()=>__kp.state.model==='Google Pixel 10'&&KPStudioCore.info().total===44.99));
    await tool(p,'phone');await setModel(p,'Samsung Galaxy S25');await p.evaluate(()=>KPStudioCore.setRim('Clear Frost'));await done(p);await p.waitForTimeout(400);await p.reload();await editorReady(p);
    check(tag+' 390 a rim chosen in the Phone sheet survives a reload',await p.evaluate(()=>KPStudioCore.info().rim==='Clear Frost'),await p.evaluate(()=>location.search));
    await tool(p,'phone');await setModel(p,'iPhone 17 Pro');await pickCase(p,RATED);await done(p);await p.waitForTimeout(400);await p.reload();await editorReady(p);

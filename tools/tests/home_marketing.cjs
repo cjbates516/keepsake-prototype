@@ -21,7 +21,7 @@ const sizes=[[390,844],[820,1180],[1024,768]];
   if(await p.locator('#studioSheet[open]').count()){await p.locator('#studioDone').click();await p.waitForFunction(()=>!document.getElementById('studioSheet').open);}
   const rim=flow==='smoke'?'Smoke Frost':'Clear Frost';assert.equal(await p.evaluate(()=>KPStudioCore.info().rim),rim);assert.equal(await p.evaluate(()=>KPStudioCore.info().model),'iPhone 15 Pro');
   await p.locator('#studioNext').click();await p.locator('#studioNext').click();await p.locator('#studioNext').click();await p.locator('#counterReview[open]').waitFor();
-  assert((await p.locator('#reviewOverview').innerText()).includes(rim));assert.equal(await p.evaluate(()=>KPStudioCore.info().total),49.99);
+  assert((await p.locator('#reviewOverview').innerText()).includes(rim));assert.equal(await p.evaluate(()=>KPStudioCore.info().total),44.99);
   if(flow!=='drawing'||!kiosk)assert(await p.evaluate(()=>{const src=document.getElementById('stageCanvas'),preview=document.getElementById('reviewPreview'),c=document.createElement('canvas');c.width=preview.width;c.height=preview.height;c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c.toDataURL()===preview.toDataURL();}),'Counter preview differs from design');
   if(kiosk)assert(await p.locator('#fileInput').isDisabled());
   await p.screenshot({path:out+'/'+engine.name()+'-'+width+'-'+flow+'-counter.png'});
