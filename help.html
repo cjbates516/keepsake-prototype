@@ -7,11 +7,10 @@
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <title>Help & Info — Keepsake Printing Co</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Nunito+Sans:wght@400;700;800;900&display=swap" rel="stylesheet">
-<meta name="description" content="Find a Keepsake print counter for photo quality, phone compatibility, pickup and order help.">
+<meta name="description" content="Email your original photo to your local CPR print counter, approve the preview in store and pay at pickup. Find store contacts, photo tips and warranty help.">
 <link rel="canonical" href="https://cjbates516.github.io/keepsake-prototype/help.html">
 <meta property="og:title" content="Help & Info — Keepsake Printing Co">
-<meta property="og:description" content="Find a Keepsake print counter for photo quality, phone compatibility, pickup and order help.">
+<meta property="og:description" content="Email your original photo to your local CPR print counter, approve the preview in store and pay at pickup. Find store contacts, photo tips and warranty help.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://cjbates516.github.io/keepsake-prototype/help.html">
 <meta property="og:image" content="https://cjbates516.github.io/keepsake-prototype/assets/apple-touch-icon.png">
@@ -19,14 +18,10 @@
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="assets/favicon-16.png" sizes="16x16" type="image/png">
 <link rel="stylesheet" href="assets/site.css?v=store-contrast-1">
-<style>
-/* v2 identity carry */
-
-h1,h2{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;letter-spacing:-.01em}
-.contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:20px;margin-top:24px}.contact-grid article{padding:24px;background:var(--contact-card);border:1px solid var(--hairline);border-radius:4px}.contact-grid h3{margin:0 0 12px}.contact-grid p{line-height:1.5}.contact-grid a{color:var(--contact-link);text-decoration:underline;text-underline-offset:3px}
-</style>
+<link rel="stylesheet" href="assets/support.css?v=launch-20261201">
 <link rel="stylesheet" href="assets/shop-menu.css?v=narrow-rail-20261124"><script src="assets/seasonal-visibility.js"></script><script src="assets/shop-menu.js?v=clear-icons-20261130" defer></script></head>
-<body>
+<body class="support-page">
+<a class="skip-link" href="#main">Skip to content</a>
 
 <div class="announce">Personalized in store · Pennsylvania &amp; Delaware</div>
 
@@ -47,17 +42,42 @@ h1,h2{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800
 </header>
 
 
-<main>
-  <section class="section">
+<main id="main">
+  <section class="section support-hero" aria-labelledby="help-title">
     <div class="container">
-      <p class="eyebrow">Help & Info</p>
-      <h1 style="font-size:clamp(28px,3.2vw,40px);font-weight:900;letter-spacing:-.01em;margin:0;color:var(--heading)">How can we help?</h1>
-      <p class="lede" style="margin-top:16px">Bring questions about photo quality, case fit, pickup or an existing print to the Keepsake counter inside CPR Cell Phone Repair.</p>
-      <div class="wip">Bring your original, highest-resolution photo. Our team can check the crop and print quality with you. For an existing order, bring your receipt or order reference.</div>
-      <p style="margin-top:24px">
-        <a class="btn btn-primary" href="gallery.html">Browse case designs</a>
-        <a class="btn btn-ghost" href="index.html" style="margin-left:10px">Back to home</a>
-      </p>
+      <p class="eyebrow">Help &amp; store contacts</p>
+      <h1 id="help-title">Your photo. Printed in store.</h1>
+      <p class="lede">Send your original photo to your local CPR Cell Phone Repair store, or bring it on your phone. Our team will help you choose the case or slate and approve the preview with you before printing.</p>
+      <div class="support-actions">
+        <a class="btn btn-primary" href="#stores">Choose a store to email</a>
+        <a class="btn btn-ghost" href="#send-a-photo">What to send</a>
+      </div>
+      <nav class="support-links" aria-label="Help topics">
+        <a href="#accessory-warranty">Warranty help</a>
+        <a href="privacy.html">Photo privacy</a>
+        <a href="checkout.html">In store pricing</a>
+      </nav>
+    </div>
+  </section>
+  <section class="section" id="photo-printing" aria-labelledby="send-photo-title">
+    <div class="container" id="send-a-photo">
+      <h2 id="send-photo-title">From your photo to your print.</h2>
+      <ol class="support-steps">
+        <li><h3>Send the original</h3><p>Choose your store below and attach your photo in your email app. You can also bring the original file to the counter.</p></li>
+        <li><h3>Approve it together</h3><p>Visit the counter to confirm your exact phone and case style, or slate size. Review the crop, lettering and price with a team member before it prints.</p></li>
+        <li><h3>Pay at pickup</h3><p>Cases can be printed the same day, subject to case availability and the store’s schedule. Confirm timing with your store. Payment is in person at pickup.</p></li>
+      </ol>
+      <ul class="support-checklist">
+        <li><strong>Attach the highest resolution original.</strong> A screenshot or image saved from social media may lose detail. Choose original or full size if your email app offers it.</li>
+        <li><strong>Tell us what you want to print.</strong> Include your exact phone model and case style, or the slate size and orientation. Add the design name or pick code if you chose something on the site. If you are unsure, our team can help in store.</li>
+        <li><strong>Send only what we need for your print.</strong> Do not email payment card details, passwords or identity documents. For an existing purchase, include your receipt or order reference.</li>
+        <li><strong>Use your own photo or approved artwork.</strong> You must own the image or have permission to print it. Our team can help you choose a design from our library if your image cannot be printed.</li>
+      </ul>
+      <div class="support-note">
+        <p><strong>An email is a request, not a confirmed order.</strong> Your preview is approved at the counter. For timing or availability, call your store before making a trip.</p>
+        <p>Choosing a photo in the website designer creates a preview on your device. Emailing it sends a separate copy to the store. <a href="privacy.html#emailed-photos">See how photos are handled</a>.</p>
+        <p>Our photo retention policy requires our team to delete emailed photos and working print files after pickup, except copies needed for an open issue. Those copies are deleted when the issue is resolved. <a href="privacy.html#photo-retention">Photo retention and removal</a>.</p>
+      </div>
     </div>
   </section>
   <section class="section" id="accessory-warranty" aria-labelledby="accessory-warranty-title">
@@ -70,12 +90,34 @@ h1,h2{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800
   <section class="section" id="stores" aria-labelledby="stores-title">
     <div class="container">
       <h2 id="stores-title">Find your print counter</h2>
-      <p>Call the store for case availability, pickup timing or questions about a purchase. Store pages include current hours and directions.</p>
+      <p>Choose the store where you will pick up your print. The email buttons open your own email app. Add your attachment and send it when you are ready. If your email app does not open, copy the address shown below.</p>
       <div class="contact-grid">
-        <article id="west-chester"><h3>West Chester, PA</h3><p>2 N 5 Points Rd<br>West Chester, PA 19380</p><p><a href="tel:+14844026561">(484) 402-6561</a></p><a href="https://www.cellphonerepair.com/locations/store/cpr-west-chester-pa-900882">West Chester hours and directions</a></article>
-        <article id="pottstown"><h3>Pottstown, PA</h3><p>223 Shoemaker Rd, Suite 137<br>Pottstown, PA 19464</p><p><a href="tel:+16104129822">(610) 412-9822</a></p><a href="https://www.cellphonerepair.com/locations/store/cpr-pottstown-pa-900965">Pottstown hours and directions</a></article>
-        <article id="newark"><h3>Newark, DE</h3><p>2826 Pulaski Hwy<br>Newark, DE 19702</p><p><a href="tel:+13024962888">(302) 496-2888</a></p><a href="https://www.cellphonerepair.com/locations/store/cpr-newark-de-901441">Newark hours and directions</a></article>
+        <article id="west-chester" aria-labelledby="west-chester-title">
+          <h3 id="west-chester-title">West Chester, PA</h3>
+          <address>2 N 5 Points Rd<br>West Chester, PA 19380</address>
+          <a class="btn btn-primary" href="mailto:westchester900882@cpr-stores.com?subject=Keepsake%20photo%20print%20request" aria-label="Email a photo to West Chester">Email this store</a>
+          <p class="store-email"><a href="mailto:westchester900882@cpr-stores.com">westchester900882@cpr-stores.com</a></p>
+          <a class="store-phone" href="tel:+14844026561">(484) 402-6561</a><br>
+          <a class="store-directions" href="https://www.cellphonerepair.com/locations/store/cpr-west-chester-pa-900882">Hours and directions</a>
+        </article>
+        <article id="pottstown" aria-labelledby="pottstown-title">
+          <h3 id="pottstown-title">Pottstown, PA</h3>
+          <address>223 Shoemaker Rd, Suite 137<br>Pottstown, PA 19464</address>
+          <a class="btn btn-primary" href="mailto:pottstown900965@cpr-stores.com?subject=Keepsake%20photo%20print%20request" aria-label="Email a photo to Pottstown">Email this store</a>
+          <p class="store-email"><a href="mailto:pottstown900965@cpr-stores.com">pottstown900965@cpr-stores.com</a></p>
+          <a class="store-phone" href="tel:+16104129822">(610) 412-9822</a><br>
+          <a class="store-directions" href="https://www.cellphonerepair.com/locations/store/cpr-pottstown-pa-900965">Hours and directions</a>
+        </article>
+        <article id="newark" aria-labelledby="newark-title">
+          <h3 id="newark-title">Newark, DE</h3>
+          <address>2826 Pulaski Hwy<br>Newark, DE 19702</address>
+          <a class="btn btn-primary" href="mailto:newark901441@cpr-stores.com?subject=Keepsake%20photo%20print%20request" aria-label="Email a photo to Newark">Email this store</a>
+          <p class="store-email"><a href="mailto:newark901441@cpr-stores.com">newark901441@cpr-stores.com</a></p>
+          <a class="store-phone" href="tel:+13024962888">(302) 496-2888</a><br>
+          <a class="store-directions" href="https://www.cellphonerepair.com/locations/store/cpr-newark-de-901441">Hours and directions</a>
+        </article>
       </div>
+      <p>For photo handling or a removal request, contact the store you sent your photo to. <a href="privacy.html#photo-requests">Photo privacy and removal requests</a>.</p>
     </div>
   </section>
 </main>
@@ -107,6 +149,7 @@ h1,h2{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800
         <li><a href="track.html">Pickup help</a></li>
         <li><a href="help.html#accessory-warranty">Accessory warranty</a></li>
         <li><a href="help.html">Help &amp; stores</a></li>
+        <li><a href="privacy.html">Photo privacy</a></li>
       </ul>
     </div>
   </div>

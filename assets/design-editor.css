@@ -416,3 +416,43 @@ body.design-editor[data-studio-step=edit] #main #studioFrame{height:var(--studio
 
 /* Stage padding scrolls; only the SVG print-window hit target captures gestures. */
 body.design-editor #stageCanvas{touch-action:pan-y!important;cursor:default}
+
+/* Short landscape phones need the tools beside the case: a fixed bottom tray
+   otherwise covers the preview actions. Colors remain in the Colors tool. */
+@media(max-width:1024px) and (max-height:500px) and (orientation:landscape){
+ body.design-editor[data-studio-step=edit] #main #studioFrame{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:44px minmax(0,1fr);gap:8px;padding:8px 12px calc(var(--studio-tray-bottom,0px) + 8px)!important}
+ .design-editor[data-studio-step=edit] .studio-top{display:grid;grid-column:1/-1;grid-row:1;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px!important;margin:0}
+ .design-editor[data-studio-step=edit] .studio-history{grid-column:3;grid-row:1}
+ .design-editor[data-studio-step=edit] .studio-steps{grid-column:2;grid-row:1;justify-content:center;gap:9px;margin:0;padding:0;border:0;font-size:11px}
+ .design-editor[data-studio-step=edit] #studioSources{grid-column:2;grid-row:2;align-self:start;z-index:1;margin:0;gap:6px}
+ .design-editor[data-studio-step=edit] #studioSources button{min-height:44px;font-size:11px;padding:6px 8px}
+ body.design-editor[data-studio-step=edit] #main #studioGrid{grid-column:1/-1;grid-row:2;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:minmax(0,1fr);gap:8px!important;align-items:stretch!important}
+ .design-editor[data-studio-step=edit] .design-rail{padding-top:52px;box-sizing:border-box;min-width:0}
+ .design-editor[data-studio-step=edit] #studioProduct{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;margin:0}
+ .design-editor[data-studio-step=edit] .studio-tools{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row;gap:6px;padding:0}
+ .design-editor[data-studio-step=edit] .studio-tools button{min-height:44px;padding:6px 3px}
+ .design-editor[data-studio-step=edit] .studio-tools button>span{display:none}
+ .design-editor[data-studio-step=edit] .studio-tools strong{font-size:11px}
+ body.design-editor[data-studio-step=edit] #studioGrid>#stageStick{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto;align-items:center;justify-items:center;padding:8px!important;gap:4px!important;height:100%}
+ .design-editor[data-studio-step=edit] #studioGrid>.studio-fit .studio-media{grid-column:1;grid-row:1;height:100%;min-height:0;width:100%;grid-template-columns:minmax(0,1fr)}
+ .design-editor[data-studio-step=edit] #studioGrid #studioVariations{display:none}
+ .design-editor[data-studio-step=edit] #studioGrid #stageWrap{height:100%;min-height:0}
+ body.design-editor[data-studio-step=edit]:not(:has(#studioSheet[open])) #studioGrid #stageStick.studio-fit #stageCanvas{height:100%!important;max-height:100%!important;width:auto!important;max-width:100%!important;min-height:0}
+ .design-editor[data-studio-step=edit] #studioGrid .rg-zoomrow{grid-column:2;grid-row:1;flex-direction:column;gap:6px;min-width:0}
+ .design-editor[data-studio-step=edit] #studioGrid .rg-zoomrow button{width:100%;min-height:44px;padding-inline:8px;font-size:11px}
+ .design-editor[data-studio-step=edit] #studioGrid :is(#printBadge,.studio-quality,.studio-credit){grid-column:1/-1;font-size:10px;line-height:1.25}
+ .design-editor[data-studio-step=edit] #studioGrid #dpiLabel{margin-top:0!important}
+ .design-editor #studioFooter{padding-block:8px}
+ .design-editor #studioSheet[data-active-tool=adjust] .studio-sheet-body{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
+ body.design-editor #studioSheet[data-active-tool=adjust] #stageCanvas{max-height:calc(var(--studio-sheet-height,100dvh) - 100px)!important}
+ .design-editor #studioSheet[data-active-tool=adjust] #studio-adjust{border-top:0;border-left:1px solid var(--studio-line)}
+ .design-editor #counterReview .review-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .design-editor #counterReview :is(#saveCounterCard,#reviewNextCustomer){grid-column:auto}
+}
+.design-editor .studio-photo-links{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 12px;font-size:12px}
+.design-editor .studio-photo-links a{display:inline-flex;align-items:center;min-height:44px;color:#126578;text-underline-offset:3px}
+/* On short portrait phones, the duplicate variation strip uses the space needed
+   for See case. The same full set remains available in the Colors tool. */
+@media(max-width:760px) and (max-height:650px){
+ .design-editor[data-studio-step=edit] #studioGrid #studioVariations{display:none}
+}
