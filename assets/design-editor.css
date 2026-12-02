@@ -446,6 +446,8 @@ body.design-editor #stageCanvas{touch-action:pan-y!important;cursor:default}
  .design-editor #studioSheet[data-active-tool=adjust] .studio-sheet-body{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
  body.design-editor #studioSheet[data-active-tool=adjust] #stageCanvas{max-height:calc(var(--studio-sheet-height,100dvh) - 100px)!important}
  .design-editor #studioSheet[data-active-tool=adjust] #studio-adjust{border-top:0;border-left:1px solid var(--studio-line)}
+ .design-editor #counterReview .review-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .design-editor #counterReview :is(#saveCounterCard,#reviewNextCustomer){grid-column:auto}
 }
 .design-editor .studio-photo-links{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 12px;font-size:12px}
 .design-editor .studio-photo-links a{display:inline-flex;align-items:center;min-height:44px;color:#126578;text-underline-offset:3px}
