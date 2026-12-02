@@ -9,6 +9,7 @@
 <title>Keepsake In Store</title>
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/print-id.css?v=20261202">
+<link rel="stylesheet" href="../assets/design-families.css?v=20261202">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -105,6 +106,11 @@
   .handoff-open #designPrintId{display:none}
   .tile-print-id{margin-top:auto}
   #counterPrintId{margin:10px 0}
+  #familyPicker{margin:12px 0 18px}
+  #familyPicker .kp-family-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
+  #familyPicker .kp-family-choice{width:auto;min-width:0}
+  #familyPicker .kp-family-choice img{width:100%;height:56px;object-fit:cover}
+
   .price{font-size:44px;font-weight:800;color:var(--ink-strong);margin:18px 0 22px;letter-spacing:-.01em}
   .cta{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:76px;border:0;border-radius:18px;background:var(--red);color:#fff;
     font-size:24px;font-weight:800;cursor:pointer;box-shadow:0 10px 24px rgba(220,40,46,.25)}
@@ -307,6 +313,7 @@
             <p id="kioskRimLabel">Your case</p><div id="kioskRims" role="group" aria-labelledby="kioskRimLabel"></div>
             <button type="button" class="ghost" id="personalizeCase" style="width:100%;margin:8px 0 18px">Make it yours · add a name &amp; more →</button>
             <div id="colorwayPicker" hidden style="margin:16px 0"><p style="font-size:18px;font-weight:800">Choose your background</p><div id="colorwayButtons" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div></div>
+            <div id="familyPicker" hidden></div>
             <div id="storeChoice"><label for="accessoryStore" class="store-label">Your store</label>
             <select id="accessoryStore"><option value="">Choose your store</option><option>West Chester, PA</option><option>Pottstown, PA</option><option>Newark, DE</option></select></div>
             <p class="price" id="price"></p>
@@ -359,6 +366,7 @@
 
 <div id="idleNotice" hidden role="status"><span>Still browsing? This screen will reset soon.</span><button type="button" class="ghost" id="keepBrowsing">Keep browsing</button></div>
 <script src="../assets/print-id.js?v=20261202"></script>
+<script src="../assets/design-families.js?v=20261202"></script>
 <script src="../assets/colorway-catalog.js?v=confetti-picker-20261201"></script>
 <script src="../assets/design-colorways.js?v=confetti-picker-20261201"></script>
 <script src="../assets/print-layouts.js?v=rated-all-20261124"></script><script src="../assets/rated-phones.js?v=drop-20261128"></script>
@@ -623,6 +631,25 @@
     return null;
   }
 
+  // Related colors are separate catalog originals, with their own Print IDs.
+  function familyChoices(design) {
+    if(!design||!state.model||!data||!window.KPDesignFamilies)return [];
+    var available=new Set(data.designsFor(state.model).filter(function(d){
+      return !d.hidden&&d.active!==false&&KPSeason.visible(d)&&d._col.code===design._col.code;
+    }).map(function(d){return d.file;}));
+    return KPDesignFamilies.options(design.file).filter(function(option){return available.has(option.file);});
+  }
+  function renderFamilyPicker(design) {
+    var container=$('familyPicker'),choices=familyChoices(design);
+    container.replaceChildren();container.hidden=choices.length<2;
+    if(container.hidden)return;
+    var allowed=new Set(choices.map(function(option){return option.file;}));
+    container.innerHTML=KPDesignFamilies.markup(design.file,'../assets/designs/');
+    container.querySelectorAll('[data-family-file]').forEach(function(button){
+      if(!allowed.has(button.dataset.familyFile))button.remove();
+    });
+  }
+
   /* ---------- screen 3 ---------- */
   function pickDesign(file, colorway) {
     var d = findDesign(file), m = state.model;
@@ -632,6 +659,7 @@
     var options=KPI.colorways(d),selected=options.find(function(c){return c.id===state.colorway;})||options[0];
     state.colorway=selected.id;rememberedLooks[file]=selected.id;
     printPreviewReady=false;refreshSelectedPrintId();
+    renderFamilyPicker(d);
     $('colorwayPicker').hidden=options.length<2;
     $('colorwayPicker').querySelector('p').textContent=(KPDesignColorways.profile({__kpDesignFile:d.file})||{}).label?'Choose your color':'Choose your background';
     $('colorwayButtons').innerHTML=options.map(function(c){return '<button type="button" data-colorway="'+esc(c.id)+'" aria-pressed="'+(c.id===state.colorway)+'" style="min-height:52px;font-family:inherit;font-size:18px;font-weight:700;border:2px solid '+(c.id===state.colorway?'#dc282e':'#ddd')+';border-radius:10px;background:#fff;color:#191921;padding:10px"><span aria-hidden="true" style="display:inline-block;width:18px;height:18px;border:1px solid #aaa;border-radius:50%;vertical-align:middle;margin-right:8px;background:'+esc(c.bg||'#dedee3')+'"></span>'+esc(c.name)+'</button>';}).join('');
@@ -761,6 +789,7 @@
     $('codecard').classList.remove('on');
     $('setupOptions').hidden=false;syncSetupView(); $('showBtn').disabled=true;
     $('grid').innerHTML = ''; $('chips').innerHTML = '';
+    $('familyPicker').replaceChildren();$('familyPicker').hidden=true;
     ['dname','dmeta','cname','cmodel','cprice','counterCase','counterGlass','counterAccessories','counterStore','colorwayButtons','previewStatus','counterPreviewStatus','setupNotice','code','price','chargerRequest','dockSummary','dockStore'].forEach(function(id){$(id).textContent='';});
     $('chargerRequest').hidden=true;$('counterGlass').hidden=true;$('dockTotal').textContent='';$('glassLabel').textContent='Add tempered glass';
     show(1);
@@ -806,6 +835,14 @@
       var url=new URL('../customizer.html',location.href);
       var opt={case:sampleRim()?'rated':'clear',rim:sampleRim(),kiosk:'1',storeMode:kioskStore?'':'choose',model:state.model.name.toLowerCase().replace(/^samsung /,'').replace(/ /g,'-'),design:state.design.file,colorway:state.colorway,collection:state.design._col.code,store:state.store,glass:$('glass').checked?'1':'',charger:$('charger').checked?'1':'',extras:state.accessories.join(',')};
       Object.keys(opt).forEach(function(k){if(opt[k])url.searchParams.set(k,opt[k]);});location.href=url.href;return;
+    }
+    if(t.hasAttribute('data-family-file')){
+      var sibling=t.getAttribute('data-family-file');
+      if(!familyChoices(state.design).some(function(option){return option.file===sibling;}))return;
+      pickDesign(sibling,'original');
+      var selectedFamily=$('familyPicker').querySelector('[aria-pressed="true"]');
+      if(selectedFamily)selectedFamily.focus({preventScroll:true});
+      return;
     }
     if(t.hasAttribute('data-colorway'))return pickDesign(state.design.file,t.getAttribute('data-colorway'));
     if (t.hasAttribute('data-model')) return pickModel(t.getAttribute('data-model'));

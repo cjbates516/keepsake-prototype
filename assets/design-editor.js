@@ -47,7 +47,8 @@
   const phoneCopy={clear:'Choose your model and phone finish. Your case stays clear; screen colors are approximate.',rated:'Choose your phone model, finish and case. The preview updates to show your choices.',
     only:'Choose your phone model and rim color. This phone comes in a frost case.',onlyOne:'Choose your phone model. This phone comes in a frost case.'};
   move(panel('phone','Phone',phoneCopy.clear),'kpSelRow',finish);
-  move(panel('background','Background','Keep the artwork you love. Change only its background.'),'photoLooksWrap');
+  const backgroundPanel=panel('background','Background','Keep the artwork you love. Change only its background.');
+  move(backgroundPanel,'photoFamilyWrap');move(backgroundPanel,'photoLooksWrap');
   const noBackground=document.createElement('p');noBackground.id='studioNoBackground';noBackground.textContent='Background choices appear once your design is ready.';panels.background.append(noBackground);
   move(panel('name','Name','Add a name, initials, or a little something that is you.'),name);
   move(panel('adjust','Adjust','Check important details stay clear of the camera and edges.'),'editTools');
@@ -188,7 +189,7 @@
     thumbs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.variation===(s.variant||'original'))));
   }
   thumbs.addEventListener('click',e=>{const b=e.target.closest('[data-variation]');if(!b)return;const original=[...$('photoLooks').children].find(o=>o.dataset.look===b.dataset.variation);if(original){remember();original.click();remember();sync();}});
-  if(params.get('design')&&window.KPI)KPI.load('instore/').then(data=>{/* phones outside the store list have no pick code, but the design still has its title */const m=data.activeModels.find(m=>m.name===core.info().model),d=(m?data.designsFor(m):data.designs).find(d=>d.file===params.get('design'));if(d){libraryTitle=KPI.cleanTitle(d.title);if(core.info().library)product.querySelector('h1').textContent=libraryTitle;}}).catch(()=>{});
+  if(params.get('design')&&window.KPI)KPI.load('instore/').then(data=>{/* phones outside the store list have no pick code, but the design still has its title */const m=data.activeModels.find(m=>m.name===core.info().model),d=(m?data.designsFor(m):data.designs).find(d=>d.file===params.get('design'));if(d){libraryTitle=KPI.cleanTitle(d.title);if(core.info().library)sync();}}).catch(()=>{});
   const footer=document.createElement('div');footer.id='studioFooter';footer.innerHTML='<button type="button" id="studioBack" hidden>← Back</button><div><strong id="studioTotal"></strong><small id="studioSelection"></small><small id="studioStore"></small></div><button type="button" id="studioNext">Preview design →</button><p id="studioStatus" role="status"></p>';$('main').append(footer);
   // Size around iPhone safe areas, wrapped totals and the on-screen keyboard.
   function sizeChrome(){
@@ -320,14 +321,15 @@
   $('studioCenter').onclick=()=>core.adjust('center');
   adjustments.addEventListener('input',e=>{if(e.target.dataset.adjust)core.adjust(e.target.dataset.adjust,e.target.value);});
   function sync(){
-    if(purged)return;const i=core.info(),s=core.snapshot(),originalOnly=i.library&&i.previewReady&&!i.loading&&$('photoLooksWrap').hidden;syncAccessorySummary(i);
-    const colorProfile=window.KPDesignColorways?.profile(window.__kp?.state.photoImg),colorChoices=!!colorProfile?.label;
+    if(purged)return;const i=core.info(),s=core.snapshot(),familyChoices=!!$('photoFamilyWrap')&&!$('photoFamilyWrap').hidden,originalOnly=i.library&&i.previewReady&&!i.loading&&$('photoLooksWrap').hidden&&!familyChoices;syncAccessorySummary(i);
+    const colorProfile=window.KPDesignColorways?.profile(window.__kp?.state.photoImg),colorChoices=familyChoices||!!colorProfile?.label;
     buttons.background.querySelector('strong').textContent=colorChoices?'Colors':'Background';
     panels.background.querySelector('h2').textContent=colorChoices?'Colors':'Background';
     panels.background.querySelector('.studio-help').textContent=colorProfile?.transparentVariants?'Change the icon colors. The clear spaces keep your phone and MagSafe visible.':colorChoices?'Pick a color variation. Your phone and frost rim stay the same.':'Keep the artwork you love. Change only its background.';
     thumbs.setAttribute('aria-label',colorChoices?'See color variations on your case':'See backgrounds on your case');
     promise.textContent=i.sky?'Create a sky for your date and place, then review it with our team.':i.drawing?'Turn their drawing into a keepsake. Our team checks the artwork before printing.':i.library?(originalOnly?'Choose your phone, add a name if you like, then show our team.':(colorChoices?'Made yours in store. Choose your colors, add your name, then show our team.':'Made yours in store. Choose a background, add your name, then show our team.')):'Add your photo, make it yours, then show our team in store.';
-    product.querySelector('h1').textContent=i.library?libraryTitle:i.sky?'Your special night.':i.drawing?'Their drawing, your case.':i.layout?'Your photo collage.':'Make it yours.';
+    const familyName=familyChoices&&window.KPDesignFamilies?.options(window.__kp?.state.photoImg?.__kpDesignFile).find(o=>o.file===window.__kp?.state.photoImg?.__kpDesignFile)?.name;
+    product.querySelector('h1').textContent=i.library?(familyName||libraryTitle):i.sky?'Your special night.':i.drawing?'Their drawing, your case.':i.layout?'Your photo collage.':'Make it yours.';
     syncVariations(i);productPrice.textContent='$'+(i.caseType==='Rated Case'?i.prices.rated:i.prices.clear).toFixed(2);product.hidden=step!=='edit';
     preview.querySelector('h2').textContent=i.drawingPending?'Your case setup.':'Your design, on your case.';
     preview.querySelector('h2 + p').textContent=i.drawingPending?'Your drawing will be added at the counter. Check your phone and any name, then choose your extras.':'Check the spelling, placement and camera area. Tap the case to see every detail.';
@@ -362,7 +364,7 @@
     $('studioNext').hidden=step==='edit'&&!!i.issue;
     const status=(!emptyIssue&&i.issue)||(needsStore?'Choose your store above to confirm local prices.':null)||(step!=='edit'&&i.partial)||'';
     $('studioNext').disabled=!!i.issue||needsStore;if($('studioStatus').textContent!==status)$('studioStatus').textContent=status;
-    noBackground.hidden=!$('photoLooksWrap').hidden;noBackground.textContent=i.hasPhoto?'This design uses its original background.':'Choose a design or photo to see its backgrounds.';
+    noBackground.hidden=!$('photoLooksWrap').hidden||familyChoices;noBackground.textContent=i.hasPhoto?'This design uses its original background.':'Choose a design or photo to see its backgrounds.';
     if(layoutAdd){
       // Photo path: personal photos have no alternate backgrounds, so Background steps aside (as it does for the sky).
       // Words replaces Name for words templates; collage spots fill themselves, so Adjust steps aside too.
