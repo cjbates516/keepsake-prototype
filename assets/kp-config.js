@@ -11,7 +11,7 @@ window.KP_CONFIG = {
   CASE_NAME: 'MagSafe Clear',
   /* Second case option: the Rated Case (drop rated, white printable back panel, frosted rim, built in MagSafe magnets),
      offered on the phones that have a Rated kit in customizer.html. Glass stays bundledGlass with either case. */
-  RATED_PRICE: 49.99,
+  RATED_PRICE: 44.99,
   /* Corey confirmed the frost blanks work and approved the iPhone 18 Pro download on December 1, 2026.
      Production approval is separate from a template's measurement provenance. Other unmeasured kits stay gated. */
   RATED_PRINT_READY: true,

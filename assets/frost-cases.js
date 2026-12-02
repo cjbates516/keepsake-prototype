@@ -11,7 +11,7 @@ window.KPFrostSamples=(()=>{
  function config(model,file,requested){
   const name=shortName(model),both=Object.hasOwn(phones.both,name),phone=both?phones.both[name]:Object.hasOwn(phones.only,name)?phones.only[name]:null;if(!phone)return null;
   const rim=phone.rims.find(r=>r.n===requested)||phone.rims.find(r=>r.n===samples[file])||phone.rims[0];
-  return {key:phone.key,rim:rim.n,edge:rim.edge||0,type:'Rated Case',price:49.99,photo:rim.f,mask:phone.mask,only:!both};
+  return {key:phone.key,rim:rim.n,edge:rim.edge||0,type:'Rated Case',price:44.99,photo:rim.f,mask:phone.mask,only:!both};
  }
  function counter(model,requested){return counterPhones.has(shortName(model))?config(model,null,requested):null;}
  /* the panel mask grown by px on every side (display only) */

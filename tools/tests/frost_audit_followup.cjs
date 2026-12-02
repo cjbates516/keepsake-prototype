@@ -24,7 +24,7 @@ const kioskReady = async p => { await p.locator('#setupDock:not([hidden])').wait
           await p.locator('.pair-slide:not([hidden]) .campaign-copy a').first().click();
           await ready(p);
           assert.equal(await p.evaluate(() => KPStudioCore.info().rim), 'Smoke Frost');
-          assert.equal(await p.evaluate(() => KPStudioCore.info().total), 49.99);
+          assert.equal(await p.evaluate(() => KPStudioCore.info().total), 44.99);
           assert((await p.locator('#studioPhone').innerText()).includes('Smoke Frost'));
           await p.goto(base+'customizer.html');await ready(p);assert.equal(await p.evaluate(()=>KPStudioCore.info().rim),'Smoke Frost');
           await p.evaluate(()=>KPStudioCore.setRim('Clear Frost'));await ready(p);await p.reload();await ready(p);assert.equal(await p.evaluate(()=>KPStudioCore.info().rim),'Clear Frost');

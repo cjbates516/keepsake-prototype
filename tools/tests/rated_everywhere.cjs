@@ -54,7 +54,7 @@ const priceLine=m=>!m?'Clear '+CLEAR+' · Frost '+RATED+' · Made in store.':!ki
 check('26 phones come in both cases, 3 in the clear case only, 29 are frost only or coming soon',both.length===26&&same(clear.map(short),['iPhone 12 Pro Max','iPhone 12 mini','iPhone 13 mini'])&&only.length===28&&soon.length===1&&models.length===57,{both:both.length,clear,only:only.length,soon});
 check('the 20 iPad frost phones and the 6 it keeps clear are the 26 with both cases',same(KIOSK.concat(KIOSK_CLEAR),both.map(short)));
 check('every phone with a clear case is a store phone, and no other',same(store.map(r=>r.name),both.concat(clear).map(short)),store.map(r=>r.name));
-check('both phones with 20 ft: the price line says it right',both.every(m=>priceLine(m)==='Clear $44.99 · Frost $49.99 with 20 ft drop protection · Confirm availability in store.'),both.filter(m=>kits[m].rated.dropFt!==20));
+check('both phones with 20 ft: the price line says it right',both.every(m=>priceLine(m)==='Clear $44.99 · Frost $44.99 with 20 ft drop protection · Confirm availability in store.'),both.filter(m=>kits[m].rated.dropFt!==20));
 check('every frost phone but the Duo publishes 20 ft, the Duo none',models.every(m=>!kits[m].rated||kits[m].rated.dropFt===(m==='iPhone Duo'?undefined:20)),models.filter(m=>kits[m].rated&&kits[m].rated.dropFt!==(m==='iPhone Duo'?undefined:20)));
 const printApprovals=cfg.RATED_PRINT_APPROVALS||{},approved18=printApprovals['iPhone 18 Pro'],kit18=kits['iPhone 18 Pro'];
 check('frost downloads have exactly one owner-approved phone: iPhone 18 Pro',cfg.RATED_PRINT_READY===true&&same(Object.keys(printApprovals),['iPhone 18 Pro'])&&approved18?.basis==='owner-confirmed'&&approved18.approvedBy==='Corey'&&approved18.approvedOn==='2026-12-01',printApprovals);
@@ -95,14 +95,14 @@ if(on('files')){
  const menuFile=read('assets/shop-menu.js');
  BRANDS.forEach(b=>check('menu shortcut for '+b+' is a plain link',menuFile.includes('<a href="gallery.html?brand='+b+'">'+BRAND_LINK[b]+'</a>')));
  check('menu: no phone pictures left',!/rated-menu/.test(menuFile)&&!exists('assets/rated-menu'));
- /* customer copy: no white back, no vendor, no drop claim without its availability line, no flat $44.99 promise */
+ /* customer copy: no white back, no vendor, no drop claim without its availability line, current case price copy */
  const vendor=/\b(CCK|Nimbus9|Phantom|Balaji)\b|Custom Case Kiosk/i;
  for(const f of ['index.html','gallery.html','checkout.html','instore/index.html','instore/find.html','assets/rated-phones.js','assets/frost-cases.js','assets/shop-menu.js']){const t=read(f);
   check('no vendor name and no white back wording: '+f,!vendor.test(t)&&!/white back/i.test(t));}
- check('counter page: frost price, 20 ft and availability together',/Frost cases are \$49\.99, with 20 ft drop protection on most phones\.[^<]*confirms availability and fit at the counter/.test(read('checkout.html')));
- for(const f of ['ocean-and-rain.html','parks-rugged.html','instore/index.html','index.html'])check('no "every case is '+CLEAR+'" promise: '+f,!/every (case|design|case design) ?·? ?\$44\.99|Cases \$44\.99,/i.test(read(f)));
+ check('counter page: frost price, 20 ft and availability together',/Frost cases are \$44\.99, with 20 ft drop protection on most phones\.[^<]*confirms availability and fit at the counter/.test(read('checkout.html')));
+ for(const f of ['ocean-and-rain.html','parks-rugged.html','instore/index.html','index.html']){const text=read(f),caseCopy=f==='index.html'?[...text.matchAll(/class="(?:campaign-subtitle|design-label)"[\s\S]*?<\/(?:p|div)>|data-frost-price>[^<]*/g)].map(m=>m[0]).join(' '):text;check('current case price: '+f,caseCopy.includes('$44.99')&&!caseCopy.includes('$49.99'));}
  check('home: the bundle total names the clear case',home.includes('$64.98 together with a clear case'));
- check('home and Cherry Duck: no flat $44.99 on the slides, cards or intro',!/in store\. \$44\.99\.<\/p>/.test(home.replace(/Printed on a clear case in store\. \$44\.99\./g,''))&&!/<span>\$44\.99<\/span>/.test(home)&&!/\$44\.99 per case/.test(read('cherry-duck.html')));
+ check('home and Cherry Duck show the approved $44.99 price',/<span>\$44\.99<\/span>/.test(home)&&/\$44\.99 per case/.test(read('cherry-duck.html')));
  /* every page loads the same menu, so none of them shows a cached one without the Google and Motorola links */
  const pages=fs.readdirSync(root).filter(f=>f.endsWith('.html')).concat('instore/index.html','instore/find.html'),menus=pages.flatMap(f=>[...read(f).matchAll(/shop-menu\.js\?v=([\w-]+)/g)].map(m=>m[1]));
  check('every page loads the same shop-menu.js version ('+menus.length+' pages)',menus.length>=20&&new Set(menus).size===1,[...new Set(menus)]);
@@ -190,7 +190,7 @@ const sizes=[[320,700],[390,844],[820,1180],[1440,950]],HEARTS='clear-mini-heart
       check(t+': a code without a rim is the clear case with its bundle price',f.on&&f.text.includes('Clear case · '+CLEAR)&&f.price.startsWith('Case + tempered glass · $64.98 · before tax')&&!/Rated|Frost/.test(f.text)&&!q.has('case')&&!q.has('rim')&&q.get('staff')==='1',f);
       check(t+': the old Clear or Rated question is gone',await p.locator('#rcase').count()===0&&!/Clear or Rated/i.test(await p.locator('main').innerText()));
       f=await look(p,'17P-SCN-131-G-S1-FS');q=link(f);
-      check(t+': -FS is Smoke Frost with its bundle price',f.on&&f.code==='17P-SCN-131-G-S1-FS'&&f.text.includes('Smoke Frost · '+RATED)&&f.price.startsWith('Case + tempered glass · $69.98 · before tax')&&!/Clear case|44\.99/.test(f.text)&&q.get('case')==='rated'&&q.get('rim')==='Smoke Frost',f);
+      check(t+': -FS is Smoke Frost with its bundle price',f.on&&f.code==='17P-SCN-131-G-S1-FS'&&f.text.includes('Smoke Frost · '+RATED)&&f.price.startsWith('Case + tempered glass · $64.98 · before tax')&&!/Clear case|49\.99/.test(f.text)&&q.get('case')==='rated'&&q.get('rim')==='Smoke Frost',f);
       check(t+': the page fits with a rim shown',!await overflow(p)&&await p.locator('#ropen').evaluate(e=>e.getBoundingClientRect().right<=innerWidth));
       await p.screenshot({path:path.join(out,tag+'-find-'+w+'.png'),fullPage:true});
       f=await look(p,'12-SCN-131-FS');check(t+': a rim the phone does not come in is refused',!f.on&&!f.shown&&f.err==='Frost case is unavailable for this phone. Confirm the model.'&&!await overflow(p),f);
@@ -204,7 +204,7 @@ const sizes=[[320,700],[390,844],[820,1180],[1440,950]],HEARTS='clear-mini-heart
      let f=await look(p,row.id+'-SCN-131'),q=link(f);
      check(t+': no suffix is the clear case',f.on&&f.text.includes('Clear case · '+CLEAR)&&f.price.startsWith('Case · '+CLEAR+' ')&&f.model.startsWith(row.name)&&!/Rated|Frost/.test(f.text)&&!q.has('case')&&!q.has('rim'),f);
      for(const rim of FRAMES){const code=row.id+'-SCN-131'+CODE[rim];f=await look(p,code);q=f.open?link(f):null;
-      if(rimsOf(m).includes(rim))check(t+': '+CODE[rim]+' shows the rim and '+RATED+', and opens it',f.on&&!f.err&&f.code===code&&f.text.includes(rim+' · '+RATED)&&f.price.startsWith('Case · '+RATED+' ')&&f.model.startsWith(row.name)&&!/Clear case|44\.99|Rated/.test(f.text)&&!f.text.includes(FRAMES.find(x=>x!==rim))&&q.get('case')==='rated'&&q.get('rim')===rim&&q.get('staff')==='1'&&slug(q.get('model'))===slug(row.name),f);
+      if(rimsOf(m).includes(rim))check(t+': '+CODE[rim]+' shows the rim and '+RATED+', and opens it',f.on&&!f.err&&f.code===code&&f.text.includes(rim+' · '+RATED)&&f.price.startsWith('Case · '+RATED+' ')&&f.model.startsWith(row.name)&&!/Clear case|Rated|49\.99/.test(f.text)&&!f.text.includes(FRAMES.find(x=>x!==rim))&&q.get('case')==='rated'&&q.get('rim')===rim&&q.get('staff')==='1'&&slug(q.get('model'))===slug(row.name),f);
       else check(t+': '+CODE[rim]+' is refused, nothing to print',!f.on&&!f.shown&&f.err==='Frost case is unavailable for this phone. Confirm the model.',f);}
     });}
     /* the six newly covered phones: their picture is drawn from their own Rated photo */
@@ -293,14 +293,14 @@ const sizes=[[320,700],[390,844],[820,1180],[1440,950]],HEARTS='clear-mini-heart
     if(rims.length)check(t+': link carries case=rated and the rim the card shows',q.get('case')==='rated'&&q.get('rim')===rims[0],g.href);
     else check(t+': no frost, so the link carries no case and no rim',!q.has('case')&&!q.has('rim'),g.href);
     if(k.ratedOnly){
-     check(t+': frost price and rim, nothing about clear or a finish',new RegExp('frost case · \\'+RATED,'i').test(g.card)&&!/clear case|magsafe|44\.99|phone finish|white|rated/i.test(g.card)&&g.group==='Rim color'&&!q.has('finish'),g.card);
+     check(t+': frost price and rim, nothing about clear or a finish',new RegExp('frost case · \\'+RATED,'i').test(g.card)&&!/clear case|magsafe|phone finish|white|rated|49\.99/i.test(g.card)&&g.group==='Rim color'&&!q.has('finish'),g.card);
      check(t+': rims offered',rims.length>1?g.dots.join()===rims.map(r=>'Preview '+r+' rim').join():!g.dots.length&&g.card.includes(rims[0]+' rim'),g.dots);
      /* a transparent design shows the phone's own back color through the panel, never the white guide */
      await drawn(p);const px=await p.locator('.kpCard canvas').first().evaluate(async(c,[mask,back])=>{const im=new Image();im.src='assets/masks/'+mask;await im.decode();const x=document.createElement('canvas');x.width=c.width;x.height=c.height;const g=x.getContext('2d');g.drawImage(im,0,0,c.width,c.height);const k=g.getImageData(0,0,c.width,c.height).data,d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,v=[[],[],[]];
       for(let i=0;i<k.length;i+=4)if(k[i+3]===255)for(let z=0;z<3;z++)v[z].push(d[i+z]);const got=v.map(a=>a.sort((q,w)=>q-w)[a.length>>1]),lit=z=>{const n=parseInt(back.slice(1+z*2,3+z*2),16)*.9777;return n+.0463*(255-n);};return {got,want:[0,1,2].map(z=>Math.round(lit(z)))};},[k.view,k.colors[0].h]);
      check(t+': panel shows the phone back color',px.got.every((v,i)=>v<=px.want[i]+4&&v>=px.want[i]-20),px);  /* the photo may only darken it; the white guide would be lighter */
     }else{
-     check(t+': '+(rims.length?'rim and frost price':'clear price and nothing about frost'),rims.length?new RegExp(rims[0]+' · \\'+RATED,'i').test(g.card)&&!/clear case|44\.99|rated/i.test(g.card):new RegExp('clear case · \\'+CLEAR,'i').test(g.card)&&!/frost|rated|49\.99/i.test(g.card),g.card);
+     check(t+': '+(rims.length?'rim and frost price':'clear price and nothing about frost'),rims.length?new RegExp(rims[0]+' · \\'+RATED,'i').test(g.card)&&!/clear case|rated|49\.99/i.test(g.card):new RegExp('clear case · \\'+CLEAR,'i').test(g.card)&&!/frost|rated|49\.99/i.test(g.card),g.card);
      check(t+': phone finishes as before',g.group==='Phone finish'&&g.dots.join()===k.colors.map(c=>'Preview '+c.n+' phone color').join()&&q.get('finish')===k.colors[0].n,[g.dots,g.href]);
      await drawn(p);const shells=reqs.filter(u=>/\/assets\/cases\/rated-/.test(u));
      check(t+(rims.length?': drawn on its '+rims[0]+' photo and panel':': drawn on the clear case'),(rims.length?shells.length&&shells.every(u=>u.includes('/'+k.rated.colors[0].f))&&reqs.some(u=>u.includes('/assets/masks/'+k.rated.view)):!shells.length)&&await p.locator('.kpCard .zoom-hint').first().textContent()==='Zoom',shells);
@@ -372,7 +372,7 @@ const sizes=[[320,700],[390,844],[820,1180],[1440,950]],HEARTS='clear-mini-heart
    if(on('walk')){
     for(const m of ['Google Pixel 10','Motorola moto g 2026','Samsung Galaxy S25','iPhone Duo','iPhone 17 Pro','iPhone 12','iPhone 12 mini']){const name=short(m),k=kits[m],rims=rimsOf(m),t=tag+' walk '+name;await step(t,async()=>{const w=await open(390,844);
      await w.goto(base+'gallery.html?q=mini+hearts');await w.locator('[data-pick-model]').first().waitFor();
-     const card=await w.locator('[data-pick-model]').first().innerText();check(tag+' no phone yet: card says Frost case · '+RATED,card.includes('Frost case · '+RATED)&&!/44\.99|rated/i.test(card),card);
+     const card=await w.locator('[data-pick-model]').first().innerText();check(tag+' no phone yet: card says Frost case · '+RATED,card.includes('Frost case · '+RATED)&&!/rated|49\.99/i.test(card),card);
      await w.locator('[data-pick-model="'+HEARTS+'"]').click();await w.locator('[data-pill="'+brandOf(m)+'"]').click();await w.locator('[data-md="'+slug(name)+'"]').click();
      await w.waitForURL(/customizer\.html/,{waitUntil:'domcontentloaded'});const q=new URL(w.url()).searchParams;
      check(t+': the link carries '+(rims.length?'case=rated and the rim':'the clear case route'),(rims.length?q.get('case')==='rated':q.get('case')===null||q.get('case')==='clear')&&q.get('rim')===(rims[0]||null)&&q.get('design')===HEARTS,w.url());
