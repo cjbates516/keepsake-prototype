@@ -105,6 +105,8 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
 <script src="assets/design-colorways.js?v=confetti-picker-20261201"></script>
 <link rel="stylesheet" href="assets/print-id.css?v=20261202">
 <script src="assets/print-id.js?v=20261202"></script>
+<link rel="stylesheet" href="assets/design-families.css?v=20261202">
+<script src="assets/design-families.js?v=20261202"></script>
 <link rel="stylesheet" href="assets/shop-refresh.css?v=frost-20261124">
 <script src="assets/homepage.js" defer></script>
 <script src="assets/shop-dialogs.js" defer></script>
@@ -361,6 +363,55 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
   var printIds=window.KPPrintId||{get:function(){return null;},markup:function(){return '';},refresh:function(container){if(container)container.replaceChildren();return null;},ready:function(){return Promise.resolve(false);}};
   var artworkPicks = Object.create(null);
   var finishPicks = new Map();
+  var familyPicks=Object.create(null),familyBrowseContext='';
+  var designFamilies=window.KPDesignFamilies||{options:function(){return [];},markup:function(){return '';}};
+  function availableFamilyDesign(file){
+    var design=designs.find(function(d){return d.file===file;});
+    // This curated set is model-independent. Exclude a later model restriction
+    // until its phone-code mapping has been reviewed rather than guess compatibility.
+    return design&&!design.hidden&&design.active!==false&&!(design.compatible_models&&design.compatible_models.length)?design:null;
+  }
+  function familyPicker(file){
+    var host=document.createElement('div');host.innerHTML=designFamilies.markup(file);
+    host.querySelectorAll('[data-family-file]').forEach(function(button){if(!availableFamilyDesign(button.dataset.familyFile))button.remove();});
+    return host.querySelectorAll('[data-family-file]').length>1?host.innerHTML:'';
+  }
+  function selectedFamilyDesign(design){
+    var selected=familyPicks[design.file];
+    return selected&&designFamilies.options(design.file).some(function(option){return option.file===selected;})?availableFamilyDesign(selected)||design:design;
+  }
+  // These are separate authored designs with their own stable Print IDs, not C-slots.
+  $('grid').addEventListener('click',function(event){
+    var button=event.target.closest('[data-family-file]');
+    if(!button)return;
+    event.preventDefault();event.stopPropagation();
+    var card=button.closest('.kpCard'),file=button.dataset.familyFile;
+    if(!card||file===card.dataset.file)return;
+    if(!designFamilies.options(card.dataset.file).some(function(option){return option.file===file;}))return;
+    var design=availableFamilyDesign(file);if(!design)return;
+    var cv=card.querySelector('canvas'),finish=+(card.dataset.selectedColor||0);
+    var browseFile=card.dataset.browseFile||card.dataset.file;familyPicks[browseFile]=file;
+    card.dataset.file=file;card.dataset.familyLoading='true';artworkPicks[file]='original';
+    if(device)finishPicks.set(device+'|'+browseFile,finish);
+    delete card.dataset.thumbsLoaded;
+    card.querySelectorAll('.artwork-options,.artwork-error').forEach(function(picker){picker.remove();});
+    card.querySelector('.kp-family-picker').insertAdjacentHTML('beforebegin',colorwayPicker(file));
+    cv.__frostTicket=(cv.__frostTicket||0)+1;
+    cv.dataset.file=file;delete cv.dataset.renderedPreview;delete cv.dataset.unavailableColorway;
+    cv.width=CW;cv.height=CH;
+    cv.setAttribute('aria-label',design.title+' on '+(device||'a sample case'));
+    var zoom=card.querySelector('[data-enlarge]');zoom.dataset.enlarge=file;
+    zoom.setAttribute('aria-label','Enlarge '+design.title);zoom.querySelector('.zoom-hint').textContent='Loading preview…';
+    card.querySelector('.gallery-design-title').textContent=design.title;
+    card.querySelectorAll('a[href*="customizer.html"]').forEach(function(link){
+      var url=new URL(link.href);url.searchParams.set('design',file);url.searchParams.set('colorway','original');link.href=url.href;
+      if(link.hasAttribute('data-pick-model'))link.dataset.pickModel=file;
+    });
+    var add=card.querySelector('.kpAdd');if(add){add.dataset.file=file;delete add.dataset.done;delete add.dataset.busy;add.textContent='Add to cart';}
+    card.querySelectorAll('[data-family-file]').forEach(function(choice){choice.setAttribute('aria-pressed',String(choice.dataset.familyFile===file));});
+    updateCaseLinks(card);
+    loadDesign(file,function(){if(card.isConnected&&card.dataset.file===file)renderCase(cv,file,finish);});
+  });
   function colorwayPicker(file){
     var options=KPDesignColorways.choicesFor({__kpDesignFile:file});
     if(options.length<2)return '';
@@ -399,16 +450,17 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
   function updateCaseLinks(card){
     var file=card.dataset.file;
     var look=artworkPicks[file]||'original',preview=card.querySelector('canvas');
-    var unavailable=!device&&look!=='original'&&preview&&preview.dataset.unavailableColorway===look;
+    var unavailable=card.dataset.familyLoading==='true'||(!device&&look!=='original'&&preview&&preview.dataset.unavailableColorway===look);
     printIds.refresh(card.querySelector('.gallery-print-id'),unavailable?null:file,look);
     if(!device){
-      card.querySelectorAll('a[data-pick-model]').forEach(function(a){var url=new URL(a.href);if(entryParams.get('staff')==='1')url.searchParams.set('staff','1');url.searchParams.set('colorway',artworkPicks[file]||'original');url.searchParams.set('back',browseReturn());a.href=url.href;});
+      card.querySelectorAll('a[data-pick-model]').forEach(function(a){var url=new URL(a.href);if(entryParams.get('staff')==='1')url.searchParams.set('staff','1');if(entryParams.get('store'))url.searchParams.set('store',entryParams.get('store'));url.searchParams.set('colorway',artworkPicks[file]||'original');url.searchParams.set('back',browseReturn());a.href=url.href;});
       return;
     }
     var chosen=KP_DEVICES[device].colors[+(card.dataset.selectedColor||0)];
     card.querySelectorAll('a[href*="customizer.html"]').forEach(function(a){
       var url=new URL(a.href);
       if(entryParams.get('staff')==='1')url.searchParams.set('staff','1');
+      if(entryParams.get('store'))url.searchParams.set('store',entryParams.get('store'));
       const frost=KPFrostSamples.config(device,file,ratedOnly(device)?chosen.n:null);if(frost){url.searchParams.set('case','rated');url.searchParams.set('rim',frost.rim);}
       if(!ratedOnly(device))url.searchParams.set('finish',chosen.n);
       url.searchParams.set('view',previewMode);
@@ -461,7 +513,7 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
     return JSON.stringify([device,file,finish,look||artworkPicks[file]||'original',previewMode]);
   }
   async function renderCase(cv, file, colorIdx){
-    if(!cv.width||!cv.isConnected||colorIdx!==+cv.dataset.color)return;
+    if(!cv.width||!cv.isConnected||file!==cv.dataset.file||colorIdx!==+cv.dataset.color)return;
     const model=device||sampleModel;
     var layer = caseLayers[model + '|' + colorIdx];
     var dImg = designImgs[file];
@@ -471,7 +523,7 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
     dImg.__kpDesignFile=file;loadArtworkThumbs(cv.closest('.kpCard'),dImg);
     let frost=null;if(!ratedOnly(model))try{frost=await KPFrostSamples.prepare(model,file,'assets/cases/'+KP_DEVICES[model].colors[colorIdx].f,cv.width,cv.height);}catch{cv.closest('button').querySelector('.zoom-hint').textContent='Preview unavailable';return;}
     // Scrolling can release an offscreen canvas while the frost shell loads.
-    if(ticket!==cv.__frostTicket||!cv.isConnected||!cv.width||!cv.height)return;
+    if(ticket!==cv.__frostTicket||!cv.isConnected||file!==cv.dataset.file||!cv.width||!cv.height)return;
     var composed=null, profile=KPDesignColorways.profile(dImg), pick='original';
     if(profile){
       pick=artworkPicks[file]||'original';
@@ -487,6 +539,8 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
     if(viewMasks[model]){
       cv.dataset.renderedPreview=previewKey(file,colorIdx,pick);
       cv.closest('button').querySelector('.zoom-hint').textContent='Zoom';
+      var card=cv.closest('.kpCard');
+      if(card.dataset.familyLoading==='true'){delete card.dataset.familyLoading;updateCaseLinks(card);}
     }
   }
   /* The white panel in the Rated Case photos is a print area guide, so it shows the photographed phone's own back color instead,
@@ -680,7 +734,7 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
     kpCloseDrawer();
     if (file && selected) {
       device=selected;saveBrowseFilters();
-      location.assign('customizer.html?' + new URLSearchParams({design:file,model:slugify(selected),colorway:artworkPicks[file]||'original',back:back,...(entryParams.get('staff')==='1'?{staff:'1'}:{}),...(KPFrostSamples.config(selected,file,requestedRim)?{case:'rated',rim:KPFrostSamples.config(selected,file,requestedRim).rim}:{})}));
+      location.assign('customizer.html?' + new URLSearchParams({design:file,model:slugify(selected),colorway:artworkPicks[file]||'original',back:back,...(entryParams.get('staff')==='1'?{staff:'1'}:{}),...(entryParams.get('store')?{store:entryParams.get('store')}:{}),...(KPFrostSamples.config(selected,file,requestedRim)?{case:'rated',rim:KPFrostSamples.config(selected,file,requestedRim).rim}:{})}));
       return;
     }
     device = selected;
@@ -875,6 +929,8 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
     $('clearIcons').querySelector('[data-clear-motif="'+clearMotif+'"]').focus({preventScroll:true});
   });
   function renderGrid(){
+    var familyContext=JSON.stringify([filter,searchQ,colorSel,stateSel,clearMotif]);
+    if(familyContext!==familyBrowseContext){familyPicks=Object.create(null);familyBrowseContext=familyContext;}
     if(filter!=='Clear')clearMotif='all';
     $('clearIcons').hidden=filter!=='Clear';
     if(filter==='Clear')KPClearIcons.render($('clearIcons'),clearMotif,designs);
@@ -963,16 +1019,17 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
       var paged = !kpCurated && items.length > kpLimit;
       var shown = paged ? items.slice(0, kpLimit) : items;
       var cards = shown.map(function(d){
+        var browseFile=d.file;d=selectedFamilyDesign(d);
         var _sm=new Date().getMonth()+1; var _scat=(_sm>=11)?'Christmas':'Halloween';
         var badge = d.category===_scat ? '<span class="kpBadge kpB-season">Seasonal</span>'
           : (KP_FEATURED.indexOf(d.file)>-1 && KP_FEATURED.indexOf(d.file)<12 ? '<span class="kpBadge kpB-pick">Staff pick</span>' : '');
-        return '<div class="h-card kpCard" data-file="'+d.file+'" style="display:block;text-decoration:none;animation:fadeUp .4s cubic-bezier(.2,.7,.2,1) both;background:#FFFFFF;border-radius:16px;overflow:hidden;transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s cubic-bezier(.2,.7,.2,1)">'
+        return '<div class="h-card kpCard" data-browse-file="'+browseFile+'" data-file="'+d.file+'" style="display:block;text-decoration:none;animation:fadeUp .4s cubic-bezier(.2,.7,.2,1) both;background:#FFFFFF;border-radius:16px;overflow:hidden;transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s cubic-bezier(.2,.7,.2,1)">'
           + '<button type="button" class="case-zoom-button" data-enlarge="'+d.file+'" aria-label="Enlarge '+escapeHtml(d.title)+'" style="position:relative;background:#F8F7F7"><canvas width="'+CW+'" height="'+CH+'" data-color="0" data-file="'+d.file+'" role="img" aria-label="'+escapeHtml(d.title)+' on a sample case"></canvas>' + badge + '<span class="zoom-hint">Zoom</span></button>'
           + '<a data-pick-model="'+d.file+'" href="customizer.html?design='+encodeURIComponent(d.file)+(d.displayColorway?'&amp;colorway='+d.displayColorway:'')+'" style="display:block;text-decoration:none;padding:10px 12px 12px">'
-          + '<div style="font-weight:700;font-size:14px;color:#2D2D3B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + d.title + '</div>'
+          + '<div class="gallery-design-title" style="font-weight:700;font-size:14px;color:#2D2D3B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + d.title + '</div>'
           + '<div style="font-size:11px;color:#6C6C72;font-weight:700;margin-top:2px">' + categoryLabel(d.category) + ' · choose your phone</div>'
           + '<div style="font-size:13px;font-weight:800;color:#17171F;margin-top:6px">Frost case · $49.99</div>'
-          + '</a><div class="gallery-print-id" style="padding:0 12px 8px">'+printIds.markup(d.file,artworkPicks[d.file]||'original')+'</div>'+colorwayPicker(d.file)
+          + '</a><div class="gallery-print-id" style="padding:0 12px 8px">'+printIds.markup(d.file,artworkPicks[d.file]||'original')+'</div>'+colorwayPicker(d.file)+familyPicker(d.file)
           + '<a data-pick-model="'+d.file+'" href="customizer.html?design='+encodeURIComponent(d.file)+'" style="display:block;margin:8px 12px 12px;text-align:center;border:1.5px solid #DC282E;color:#DC282E;font-size:12px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;padding:10px;border-radius:999px">Customize</a>'
           + '</div>';
       });
@@ -1009,20 +1066,21 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
     var pagedD = items.length > kpLimitD;
     if (pagedD) items = items.slice(0, kpLimitD);
     grid.innerHTML = items.map(function(d, i){
-      var finish = finishPicks.get(device + '|' + d.file) || 0;
+      var browseFile=d.file;d=selectedFamilyDesign(d);
+      var finish = finishPicks.get(device + '|' + browseFile) || 0;
       var dots = dev.colors.map(function(c, ci){
         return '<button type="button" class="cdot" data-ci="' + ci + '" aria-label="Preview ' + c.n + (dev.ratedOnly ? ' rim' : ' phone color') + '" aria-pressed="' + (ci===finish?'true':'false') + '" title="' + c.n + '" style="padding:0;width:14px;height:14px;border-radius:50%;background:' + c.h + ';border:2px solid ' + (ci===finish?'#DC282E':'#E4E3E3') + ';display:inline-block;cursor:pointer"></button>';
       }).join('');
-      return '<div class="h-card kpCard" data-selected-color="'+finish+'" data-file="' + d.file + '" style="' + (i<24 ? 'animation:fadeUp .4s cubic-bezier(.2,.7,.2,1) both;' : '') + 'background:#FFFFFF;border-radius:12px;overflow:hidden;transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s cubic-bezier(.2,.7,.2,1)">'
+      return '<div class="h-card kpCard" data-browse-file="'+browseFile+'" data-selected-color="'+finish+'" data-file="' + d.file + '" style="' + (i<24 ? 'animation:fadeUp .4s cubic-bezier(.2,.7,.2,1) both;' : '') + 'background:#FFFFFF;border-radius:12px;overflow:hidden;transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s cubic-bezier(.2,.7,.2,1)">'
         + '<button type="button" class="case-zoom-button" data-enlarge="'+d.file+'" aria-label="Enlarge '+escapeHtml(d.title)+'" style="display:block;background:#F8F7F7;position:relative">'
         + '<span class="zoom-hint">Zoom</span>'
         + '<canvas width="' + CW + '" height="' + CH + '" data-file="' + d.file + '" data-color="'+finish+'" role="img" aria-label="' + d.title + ' on ' + device + '" style="width:100%;height:auto;aspect-ratio:440/528;display:block"></canvas></button>'
         + '<div style="padding:12px 16px 6px;display:flex;align-items:center;justify-content:space-between;gap:8px">'
-        + '<div style="min-width:0"><div style="font-weight:900;font-size:14px;color:#2D2D3B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + d.title + '</div>'
+        + '<div style="min-width:0"><div class="gallery-design-title" style="font-weight:900;font-size:14px;color:#2D2D3B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + d.title + '</div>'
         + '<div style="font-size:11px;color:#6C6C72;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-top:2px">' + (ratedOnly(device)?'Frost case · $49.99':KPFrostSamples.config(device,d.file)?KPFrostSamples.config(device,d.file).rim+' · $49.99':'Clear case · $44.99') + '</div></div>'
         + '<div class="phone-finishes" role="group" aria-label="' + (dev.ratedOnly ? 'Rim color' : 'Phone finish') + '"><small>' + (!dev.ratedOnly ? 'Phone finish' : dev.colors.length > 1 ? 'Rim color' : dev.colors[0].n + ' rim') + '</small>' + (dev.ratedOnly && dev.colors.length < 2 ? '' : dots) + '</div></div>'
         + '<div class="gallery-print-id" style="padding:0 16px 8px">'+printIds.markup(d.file,artworkPicks[d.file]||'original')+'</div>'
-        + colorwayPicker(d.file)
+        + colorwayPicker(d.file)+familyPicker(d.file)
         + '<div style="padding:8px 16px 14px;display:flex;gap:8px">'
         + (canBuy() ? '<button class="kpAdd" data-file="' + d.file + '" style="flex:1;background:#2D2D3B;color:#FFFFFF;border:0;padding:11px;border-radius:999px;font-size:12px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;transition:background .2s">Add to cart</button>' : '')
         + '<a href="customizer.html?design=' + encodeURIComponent(d.file) + '&model=' + slugify(device) + '" class="h-makeone" style="flex:1;text-align:center;background:#FFFFFF;border:1px solid #E4E3E3;color:#DC282E;font-size:12px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;padding:10px;border-radius:999px;transition:all .2s;text-decoration:none">Customize</a>'
@@ -1107,7 +1165,7 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
       e.preventDefault();
       var card = dot.closest('.kpCard'); var cv = card.querySelector('canvas');
       setCaseView('phone');
-      var ci = +dot.dataset.ci; finishPicks.set(device+'|'+card.dataset.file, ci); card.dataset.selectedColor=ci;updateCaseLinks(card);
+      var ci = +dot.dataset.ci; finishPicks.set(device+'|'+(card.dataset.browseFile||card.dataset.file), ci); card.dataset.selectedColor=ci;updateCaseLinks(card);
       cv.dataset.color = ci;
       loadCase(device, ci, function(){ renderCase(cv, cv.dataset.file, ci); });
       card.querySelectorAll('.cdot').forEach(function(dt, di){ dt.style.borderColor = di===ci ? '#DC282E' : '#E4E3E3'; dt.setAttribute('aria-pressed',String(di===ci)); });
