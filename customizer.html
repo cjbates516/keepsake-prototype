@@ -114,6 +114,7 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
 <script src="assets/photo-screening.js?v=worker-1"></script>
 <script src="assets/colorway-catalog.js?v=confetti-picker-20261201"></script>
 <script src="assets/design-colorways.js?v=print600-20261201"></script>
+<script src="assets/print-id.js?v=20261202"></script>
 <script src="instore/instore-lib.js?v=confetti-picker-20261201"></script>
 <style>
 .photo-looks{display:flex;gap:10px;overflow-x:auto;padding:6px 6px 14px;scroll-snap-type:x proximity}
@@ -172,6 +173,7 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
 <link rel="stylesheet" href="assets/shop-menu.css?v=narrow-rail-20261124"><script src="assets/seasonal-visibility.js"></script><script src="assets/shop-menu.js?v=clear-icons-20261130" defer></script><link rel="stylesheet" href="assets/case-zoom.css?v=rated-all-20261124">
 <link rel="stylesheet" href="assets/accessories.css">
 <link rel="stylesheet" href="assets/design-editor.css?v=launch-polish-20261201">
+<link rel="stylesheet" href="assets/print-id.css?v=20261202">
 <!-- Frost case photos: the See case button and its viewer (assets/rated-gallery.js) -->
 <link rel="stylesheet" href="assets/rated-gallery.css?v=rated-photos-4">
 <script>window.KP_EDITOR=!new URLSearchParams(location.search).has('cal')&&new URLSearchParams(location.search).get('staff')!=='1';</script>
@@ -3440,8 +3442,16 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
       captions:tplTexts(t).map(function(x){return {key:x.key,label:x.label||x.key,text:captionValue(x),required:!!x.required,shown:!kpCaptionHidden(x),waiting:kpCaptionWaiting(x)&&!!captionValue(x)?(+x.slot+1):0};}),
       spare:kpSpare.length};
   }
+  /* A catalog ID follows the displayed source, never the requested URL or a previous photo.
+     Wait for artwork/colorway loading and use the live fallback selection when a variant fails. */
+  function kpCatalogSelection(){
+    var src=state.photoImg,file=src&&src.__kpDesignFile,colorway=state.variant||'original';
+    if(!state.isLibraryDesign||!file||state.layout||state.libraryLoading||state.fullFailed||state.photoUrl!=='assets/designs/'+file)return null;
+    if(!KPDesignColorways.choicesFor(src).some(function(choice){return choice.id===colorway;}))return null;
+    return {file:file,colorway:colorway};
+  }
   /* staff and QA hook (Fit Lab, print checks): read-only access to the live state */
-  window.__kp={orderPricing:orderPricing, get state(){ return state; }, printSpec:kpPrintSpec, printIssue:kpPrintIssue, staffPrintIssue:kpStaffPrintIssue, dpi:kpEffectiveDpi, preset:kpPreset, buildPrint:kpBuildPrint, render:render, layout:kpLayoutInfo, designEntry:kpDesignEntry, caseLabel:kpCaseLabel, resetCase:kpResetCase };
+  window.__kp={orderPricing:orderPricing, get state(){ return state; }, catalogSelection:kpCatalogSelection, printSpec:kpPrintSpec, printIssue:kpPrintIssue, staffPrintIssue:kpStaffPrintIssue, dpi:kpEffectiveDpi, preset:kpPreset, buildPrint:kpBuildPrint, render:render, layout:kpLayoutInfo, designEntry:kpDesignEntry, caseLabel:kpCaseLabel, resetCase:kpResetCase };
   // Presentation adapter: existing compositor/print engine remains the single source.
   var editorKeys=['variant','text','textFont','textColor','textSize','textPos','textVertical','px','py','scale','rot','fitMode'];
   var editorSources=new WeakMap(),editorSourceID=0,editorPurged=false;
@@ -3539,6 +3549,24 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
 })();
 </script>
 <script src="assets/design-editor.js?v=launch-polish-20261201"></script>
+<script>
+(function(){
+  var host=document.getElementById('studioSources'),api=window.__kp,ids=window.KPPrintId;
+  if(!window.KP_EDITOR||!host||!api||!ids)return;
+  var box=document.createElement('div');box.id='studioPrintId';box.hidden=true;host.appendChild(box);
+  var ready=false,lastKey='',purged=false;
+  function refresh(){
+    if(!ready||purged)return;
+    var selected=api.catalogSelection(),key=selected?selected.file+'|'+selected.colorway:'';
+    if(key===lastKey)return;
+    lastKey=key;
+    box.hidden=!ids.refresh(box,selected&&selected.file,selected&&selected.colorway);
+  }
+  document.addEventListener('kp:editor-change',refresh);
+  document.addEventListener('kp:editor-purge',function(){purged=true;box.replaceChildren();box.hidden=true;});
+  ids.ready().then(function(loaded){ready=loaded;refresh();});
+})();
+</script>
 <script src="assets/phone-first.js?v=20261125-sitewide"></script>
 <!-- Rated Case photos: after the editor, so the button joins its case row (tools/build_rated_photos.py makes the photos) -->
 <script src="assets/rated-gallery.js?v=photos-20261128"></script>
@@ -3556,6 +3584,6 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
     var svg=t.querySelector('svg'); if(svg) svg.style.transform=open?'':'rotate(90deg)';
   });
 </script>
-<script src="assets/staff-print.js?v=frost-print-20261201"></script>
+<script src="assets/staff-print.js?v=print-id-20261202"></script>
 </body>
 </html>

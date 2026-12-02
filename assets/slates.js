@@ -14,10 +14,30 @@ const sample=new Image(), stone=new Image();sample.src='assets/photos/slates/fam
 const home=()=>{const url=new URL('instore/',location.href);if(fixedStore)url.searchParams.set('store',params.get('store'));return url.href;};
 if(stores.some(s=>s.name===params.get('store')))$('slateStore').value=params.get('store');
 const selected=()=>products[key];
+function refreshSlatePrintIds(){
+ ['selectedSlatePrintId','counterSlatePrintId'].forEach(id=>{
+  const container=$(id);if(!container)return;
+  if(window.KPPrintId)container.hidden=!KPPrintId.refreshSlate(container,selected());
+  else{container.replaceChildren();container.hidden=true;}
+ });
+}
+function labelSlateCards(){
+ if(!window.KPPrintId)return;
+ document.querySelectorAll('[data-slate-choice]').forEach(button=>{
+  const card=button.closest('article,section'),title=card?.querySelector('h2,h3'),item=products[button.dataset.slateChoice];
+  if(!title)return;
+  let label=card.querySelector('.slate-card-print-id');
+  if(!label){label=document.createElement('div');label.className='slate-card-print-id';title.after(label);}
+  label.hidden=!KPPrintId.refreshSlate(label,item);
+ });
+}
+labelSlateCards();
+
 const displaySize=item=>$('slateOrientation').value==='portrait'&&!item.artwork?item.sizeLabel.split(' × ').reverse().join(' × '):item.sizeLabel;
 function credit(target){const node=document.querySelector('[data-slate-choice="'+key+'"]')?.closest('article,section')?.querySelector('figcaption');$(target).replaceChildren();if(node)$(target).append(...Array.from(node.childNodes,n=>n.cloneNode(true)));}
 function parkSource(){return document.querySelector('[data-slate-choice="'+key+'"]')?.closest('article,section')?.querySelector('figure img')?.src;}
 function updateActions(){
+ refreshSlatePrintIds();
  const item=selected();$('runningTotal').querySelector('strong').textContent=item?'$'+item.price.toFixed(2):'From $29.99';
  $('runningDetail').textContent=item?(key==='bundle'?'Two '+displaySize(item)+' inch slates':'Approx. '+displaySize(item)+' inches'):'Display supports included';
  $('builderSelection').textContent=item?$('runningDetail').textContent:'';

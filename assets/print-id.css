@@ -1,0 +1,28 @@
+.kp-print-id{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:10px 0;padding:8px 12px;border:1px solid var(--hairline,#ded8d1);border-radius:8px;background:var(--base,#f5f3ef);color:var(--heading,#242223);font-family:inherit;font-size:14px;font-weight:500;line-height:1.4;text-align:left}
+.kp-print-id-label{font-size:13px;font-weight:600;white-space:nowrap}
+.kp-print-id code{font:700 15px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.025em;white-space:nowrap;-webkit-user-select:all;user-select:all}
+.kp-print-id button[data-kp-print-copy]{display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:44px;margin-left:auto;padding:6px 12px;border:1px solid var(--hairline,#d2ccc5);border-radius:6px;background:var(--bg,#fff);color:var(--contact-link,#9f1d26);font-family:inherit;font-size:13px;font-weight:700;line-height:1.2;cursor:pointer;text-transform:none;letter-spacing:normal}
+.kp-print-id button[data-kp-print-copy]:hover{border-color:currentColor}
+.kp-print-id button:focus-visible,.kp-print-id code:focus-visible{outline:3px solid #027d9c;outline-offset:3px}
+.kp-print-id-status{flex-basis:100%;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.kp-print-id-status:empty{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.design-editor #studioSources{flex-wrap:wrap}
+.design-editor #main #studioSources:has(#studioPrintId:not([hidden])){gap:8px!important}
+.design-editor #studioPrintId{flex:1 0 100%;min-width:0}
+.design-editor #studioPrintId[hidden]{display:none}
+.design-editor #studioPrintId .kp-print-id{margin:0;padding:2px 8px;gap:4px 8px}
+.design-editor #studioSources #studioPrintId button[data-kp-print-copy]{min-height:44px;padding:6px 10px;font-size:13px;font-weight:700}
+@media(max-height:620px) and (min-width:600px){.design-editor #studioPrintId .kp-print-id{padding:0 6px}.design-editor #studioPrintId .kp-print-id-label{font-size:12px}.design-editor #studioPrintId code{font-size:13px}.design-editor #studioSources #studioPrintId button[data-kp-print-copy]{min-height:44px;padding:4px 8px;font-size:12px}}
+/* The landscape editor overlays source actions above the right rail. Reserve
+   both action rows when a Print ID is present so every tool stays reachable. */
+@media(max-width:1024px) and (max-height:500px) and (orientation:landscape){
+ .design-editor[data-studio-step=edit] #main #studioSources:has(#studioPrintId:not([hidden])){gap:6px!important}
+ .design-editor[data-studio-step=edit]:has(#studioPrintId:not([hidden])) .design-rail{padding-top:108px}
+ .design-editor[data-studio-step=edit]:has(#studioPrintId:not([hidden])) .studio-tools{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .design-editor #studioPrintId .kp-print-id{padding:2px 6px;gap:4px 6px}
+ .design-editor #studioPrintId .kp-print-id-label{font-size:12px}
+ .design-editor #studioPrintId code{font-size:13px}
+ .design-editor #studioSources #studioPrintId button[data-kp-print-copy]{min-height:44px;padding:4px 8px;font-size:12px}
+ .design-editor #studioPrintId .kp-print-id-status:not(:empty){position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+}
+@media(max-width:380px){.kp-print-id{gap:5px 8px;padding:6px 8px}.kp-print-id code{font-size:14px}.kp-print-id button[data-kp-print-copy]{padding-inline:8px}}
