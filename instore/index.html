@@ -316,7 +316,8 @@
             <p id="counterCase"></p><p id="counterGlass" hidden></p>
             <div id="counterAccessories"></div><p id="chargerRequest" hidden></p>
             <p id="cprice" class="counter-total"></p><p id="counterStore"></p>
-            <p class="hint" id="hint">Our team will confirm stock and take payment at the counter.</p>
+            <p class="hint" id="hint">Show this screen to our team. Confirm your phone, case and final print preview before printing. Pay in store at pickup.</p>
+            <p class="hint">This is your selection, not a submitted order. Our team will confirm availability and pickup timing.</p>
             <button class="ghost" type="button" id="editSetup">Edit this setup</button>
           </div>
           <div class="after">
@@ -345,7 +346,7 @@
   <div class="sheet">
     <div class="ic"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
     <h2 id="ownH">Use your own photo</h2>
-    <p>Bring your phone to the counter. A team member will help transfer your original photo, fit it to your case and check the crop with you.</p><p class="own-model" id="ownModel"></p><p>Your photo is not uploaded or stored on this browsing screen.</p>
+    <p>Bring your phone to the counter. Our team will give you this store’s photo email address and help fit your original photo to the case. You approve the final preview before we print.</p><p class="own-model" id="ownModel"></p><p>Your photo is not uploaded or stored on this browsing screen.</p>
     <button class="cta" type="button" data-act="closeSheet">Got it</button>
   </div>
 </div>
@@ -674,7 +675,7 @@
     $('code').textContent = code || '';requestAnimationFrame(fitPickCode);
     $('code').hidden = !code;
     $('codelabel').textContent = code ? 'YOUR PICK CODE' : 'SHOW THIS TO A TEAM MEMBER';
-    $('hint').textContent = code ? 'Show this code to our team to confirm stock and pay.' : 'Show our team this preview. They’ll find the design by its name.';
+    $('hint').textContent = code ? 'Show this code to our team. Confirm your phone, case and final print preview before printing. Pay in store at pickup.' : 'Show our team this preview. They’ll find the design by its name and confirm the final print preview with you. Pay in store at pickup.';
   }
   // Keep normal pick codes on one line; very long accessory lists may wrap to remain readable.
   function fitPickCode(){

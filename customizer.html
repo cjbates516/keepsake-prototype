@@ -171,7 +171,7 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
 <script src="assets/shop-dialogs.js" defer></script>
 <link rel="stylesheet" href="assets/shop-menu.css?v=narrow-rail-20261124"><script src="assets/seasonal-visibility.js"></script><script src="assets/shop-menu.js?v=clear-icons-20261130" defer></script><link rel="stylesheet" href="assets/case-zoom.css?v=rated-all-20261124">
 <link rel="stylesheet" href="assets/accessories.css">
-<link rel="stylesheet" href="assets/design-editor.css?v=case-gestures-20261124-rated-all-20261124">
+<link rel="stylesheet" href="assets/design-editor.css?v=launch-polish-20261201">
 <!-- Frost case photos: the See case button and its viewer (assets/rated-gallery.js) -->
 <link rel="stylesheet" href="assets/rated-gallery.css?v=rated-photos-4">
 <script>window.KP_EDITOR=!new URLSearchParams(location.search).has('cal')&&new URLSearchParams(location.search).get('staff')!=='1';</script>
@@ -2750,7 +2750,7 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
     if(state.chargerHelp)overviewItem('Charger help requested · price to confirm');
     if(state.promo&&promoTable[state.promo])overviewItem(promoTable[state.promo].name+' applied');
     $('reviewSpecification').open=false;
-    $('reviewInstruction').textContent=new URLSearchParams(location.search).get('kiosk')==='1'?'Keep this screen open for our team. We confirm stock, fit and your design before you pay in store.':'Save this card or keep the screen open for our team. We confirm stock, fit and your design before you pay in store.';
+    $('reviewInstruction').textContent=(new URLSearchParams(location.search).get('kiosk')==='1'?'Keep this screen open for our team. We confirm stock, fit and your design before you pay in store.':'Save this card or keep the screen open for our team. We confirm stock, fit and your design before you pay in store.')+' No order has been placed.';
     dialog.showModal();dialog.scrollTop=0;$('reviewHeading').tabIndex=-1;$('reviewHeading').focus({preventScroll:true});
     if(!file){
       prepareCounterCard(version,skyStudio?'Show this card at the counter. Sky details below let our team recreate your design; saved artwork is optional.':drawingStudio?'Bring the original drawing photo with this preview.':state.layout?kpCollageInstruction(' with this preview.'):state.photoImg||state.layout?'Bring the original photos on your phone with this preview.':'Show the team this text design.');
@@ -3538,7 +3538,7 @@ h1{font-family:"Bricolage Grotesque","Nunito Sans",sans-serif;font-weight:800;le
   };
 })();
 </script>
-<script src="assets/design-editor.js?v=clear-blooms-20261130"></script>
+<script src="assets/design-editor.js?v=launch-polish-20261201"></script>
 <script src="assets/phone-first.js?v=20261125-sitewide"></script>
 <!-- Rated Case photos: after the editor, so the button joins its case row (tools/build_rated_photos.py makes the photos) -->
 <script src="assets/rated-gallery.js?v=photos-20261128"></script>

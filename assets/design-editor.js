@@ -62,7 +62,12 @@
     const photoPanel=panel('photo',info.drawing?'Drawing':kiosk?'Photo help':'Photo',info.drawing&&kiosk?'':kiosk?'Want to use your own photo or drawing? Ask our team at the counter.':'Choose an original, full-size image.');
     if(info.drawing){move(photoPanel,'personalStudio');tray.prepend(buttons.photo);}
     // slotButtons: one button per layout spot (add or swap any spot without tapping the case); slotNote: spots this phone hides
-    if(!kiosk)move(photoPanel,'uploadBtn','fileInput','slotButtons','slotNote','photoPrivacy','clearBtn');
+    if(!kiosk){
+      move(photoPanel,'uploadBtn','fileInput','slotButtons','slotNote','photoPrivacy','clearBtn');
+      const photoLinks=document.createElement('p');photoLinks.className='studio-photo-links';
+      photoLinks.innerHTML='<a href="privacy.html" target="_blank" rel="noopener noreferrer" aria-label="Photo privacy (opens in a new tab)">Photo privacy ↗</a><a href="help.html#send-a-photo" target="_blank" rel="noopener noreferrer" aria-label="Sending a photo to our team (opens in a new tab)">Sending a photo to our team ↗</a>';
+      $('photoPrivacy').after(photoLinks);
+    }
     // the photo credit moves under the case below (web) or stays in this tool (kiosk), see creditBox
     move(photoPanel,'browseLink');
     if(kiosk){$('fileInput').disabled=true;$('choosePhoto').disabled=true;$('browseLink').hidden=true;}
